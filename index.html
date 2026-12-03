@@ -1,0 +1,3191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7dc00">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nexo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Nexo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Concept: a collections cockpit. Solid navy hero with the money owed now and a progress ring, a 14-day calendar ribbon that shows when money is due, compact client rows that expand in place, and a guided "fila de cobranca" that walks through overdue clients one by one. */
+:root{
+  --display:'Bricolage Grotesque','Figtree',system-ui,sans-serif;
+  --font:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --bg:#f1f4f6; --surface:#ffffff; --surface2:#e8eef2; --fg:#121212; --muted:#5a666d; --line:#d5dde2;
+  --accent:#f7dc00; --accent-fg:#0a0a0a; --accent-soft:#fdf7c7; --accent-ink:#6f6300;
+  --late:#c9301c; --late-soft:#fde0da; --warn:#9a4f00; --warn-soft:#ffe6c7; --ok:#1f7a3d; --ok-soft:#dcf1e1;
+  --hero:#121212; --hero-fg:#f2fbff; --hero-muted:#9fb7c2; --hero-line:rgba(255,255,255,.16); --hero-accent:#f7dc00; --hero-btn:#f7dc00; --hero-btn-fg:#0a0a0a;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a0a0a; --surface:#161616; --surface2:#212121; --fg:#eef6fa; --muted:#97a8b0; --line:#26323a;
+  --accent:#f7dc00; --accent-fg:#0a0a0a; --accent-soft:#393408; --accent-ink:#f7dc00;
+  --late:#ff7a63; --late-soft:#40201b; --warn:#ffa94d; --warn-soft:#3a2810; --ok:#5fd37f; --ok-soft:#14301c;
+  --hero:#0e1c22; --hero-btn:#f7dc00; --hero-btn-fg:#0a0a0a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0a0a; --surface:#161616; --surface2:#212121; --fg:#eef6fa; --muted:#97a8b0; --line:#26323a;
+  --accent:#f7dc00; --accent-fg:#0a0a0a; --accent-soft:#393408; --accent-ink:#f7dc00;
+  --late:#ff7a63; --late-soft:#40201b; --warn:#ffa94d; --warn-soft:#3a2810; --ok:#5fd37f; --ok-soft:#14301c;
+  --hero:#0e1c22; --hero-btn:#f7dc00; --hero-btn-fg:#0a0a0a; color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:88%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13.5px;line-height:1.45;margin:0;
+  padding-block:0 92px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+h1,h2{font-family:var(--display);margin:0;letter-spacing:-.02em}
+h1{font-size:1.35rem;font-weight:800}
+h2{font-size:1.1rem;font-weight:800}
+h3{font-size:.74rem;margin:0 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{flex:none}
+[hidden]{display:none!important}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding-block:8px 4px}
+.trow{display:flex;align-items:center;justify-content:space-evenly;gap:0}
+.brand{display:contents}
+.brand h1{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hlogo{width:28px;height:28px;flex:none;display:block}
+.ib{width:38px;height:38px;border-radius:11px;border:0;background:transparent;display:grid;place-items:center;color:var(--fg)}
+.ib:hover{background:var(--surface2)}
+.ib.add{background:var(--accent);color:var(--accent-fg);width:40px;height:40px}
+.ib.sm{width:36px;height:36px}
+.pmenu{position:fixed;top:58px;right:max(12px,env(safe-area-inset-right,0px));z-index:40;min-width:210px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:2px}
+.pmenu[hidden]{display:none}
+.pmenu .pu{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:flex;flex-direction:column}
+.pmenu .pu small{color:var(--muted);font-size:.72rem}
+.pmenu .pu b{font-size:.98rem;word-break:break-all}
+.pmenu button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--fg);padding:10px;border-radius:10px;font-weight:700;font-size:.9rem;text-align:left;min-height:42px}
+.pmenu button:active{background:var(--surface2)}
+.pmenu button.out{color:var(--late)}
+
+/* Hero */
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:20px;padding:13px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.h-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.h-l{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--hero-muted)}
+.h-v{font-family:var(--display);font-weight:800;font-size:clamp(1.55rem,7vw,2.1rem);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;margin-top:4px}
+.h-s{font-size:.88rem;color:var(--hero-muted)}
+.h-right{display:flex;align-items:center;gap:8px;flex:none}
+.hchip{width:80px;height:80px;border-radius:50%!important;padding:0!important;gap:0;justify-content:center;align-items:center;flex:none}
+.hchip .cw{font-size:11.5px!important;letter-spacing:-.03em!important;line-height:1.1}
+.hchip .cn{font-size:1.4rem;line-height:1.05}
+.hchip .cc{font-size:.7rem!important;line-height:1.1}
+.ring{position:relative;width:80px;height:80px;flex:none}
+.ring svg{display:block;width:100%;height:100%}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:1.15rem}
+.ring small{position:absolute;left:0;right:0;bottom:15px;text-align:center;font-size:.58rem;color:var(--hero-muted);text-transform:uppercase;letter-spacing:.08em}
+.h-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--hero-line);padding-top:9px}
+.h-stats div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.h-stats span{font-size:.72rem;color:var(--hero-muted)}
+.h-stats b{font-family:var(--display);font-size:1.02rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.h-cta{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px;font-weight:800;font-size:.98rem;background:var(--hero-btn);color:var(--hero-btn-fg)}
+.h-cta:disabled{opacity:.55;cursor:default}
+
+/* Calendar ribbon */
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.sec-h b{font-family:var(--display);font-size:1.12rem}
+.sec-h .note{white-space:nowrap;flex:none;margin-left:8px}
+@media(max-width:400px){.sec-h b{font-size:.88rem}}
+.note{font-size:.8rem;color:var(--muted)}
+.ribbon{display:grid;grid-template-columns:1.45fr repeat(7,minmax(0,1fr));gap:3px;width:100%;overflow:hidden;gap:4px;padding:2px 0 4px}
+.chip{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 1px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.chip .cw{max-width:100%;overflow:hidden;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0;color:var(--muted);white-space:nowrap}
+.chip .cn{font-family:var(--display);font-weight:800;font-size:1.25rem;line-height:1}
+.chip .cbar{width:8px;height:20px;border-radius:99px;background:var(--surface2);display:flex;align-items:flex-end;overflow:hidden}
+.chip .cbar i{display:block;width:100%;background:var(--accent);border-radius:99px;min-height:0}
+.chip .cc{white-space:nowrap;max-width:100%;overflow:hidden;font-size:.74rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.today-c{border-color:var(--accent)}
+.chip.late-c .cw,.chip.rec-c .cw{text-transform:none;font-size:11px;letter-spacing:-.05em;font-weight:900}
+@media(max-width:375px){.chip.late-c .cw{font-size:10px}.chip .cc{font-size:.68rem}}
+.chip.late-c,.chip.rec-c{border-color:transparent;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.chip.late-c{background:#d4281c}
+.chip.rec-c{background:#d4281c}
+.chip.late-c .cn,.chip.late-c .cw,.chip.late-c .cc,.chip.rec-c .cn,.chip.rec-c .cw,.chip.rec-c .cc{color:#fff}
+.chip.late-c .cbar,.chip.rec-c .cbar{background:rgba(255,255,255,.32)}
+.chip.late-c .cbar i,.chip.rec-c .cbar i{background:#fff}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip[aria-pressed=true] .cw,.chip[aria-pressed=true] .cc,.chip[aria-pressed=true] .cn{color:var(--bg)}
+.chip[aria-pressed=true] .cbar{background:rgba(127,127,160,.35)}
+.chip[aria-pressed=true] .cbar i{background:var(--bg)}
+
+/* Search and tabs */
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 6px 0 14px;color:var(--muted)}
+.search input{border:0;background:transparent;padding:9px 0;width:100%;min-width:0;outline:0;color:var(--fg)}
+.count{display:flex;align-items:center;gap:6px;background:var(--surface2);border-radius:99px;padding:4px 10px;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:4px;justify-content:space-between}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 1 auto;min-width:0;border:2px solid var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 9px;font-weight:800;font-size:.8rem;color:var(--accent-ink);white-space:nowrap}
+@media(max-width:400px){.tabs{gap:3px}.tab{padding:4px 6px;font-size:.72rem}}
+.tab[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.listbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem}
+.linkbtn{border:0;background:transparent;color:var(--accent-ink);font-weight:700;padding:4px}
+
+/* Client rows */
+.list{display:flex;flex-direction:column;gap:6px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row.late{box-shadow:inset 4px 0 0 var(--late)} .row.today{box-shadow:inset 4px 0 0 var(--warn)}
+.r-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px}
+.av{width:38px;height:38px;border-radius:12px;border:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:.85rem;background:var(--accent-soft);color:var(--accent-ink)}
+.late .av{background:var(--late-soft);color:var(--late)} .today .av,.tomorrow .av{background:var(--warn-soft);color:var(--warn)} .off .av{background:var(--surface2);color:var(--muted)}
+.av[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.r-body{background:transparent;border:0;text-align:left;min-width:0;padding:0;color:inherit}
+.r-body b{display:block;font-weight:700;font-size:1rem;line-height:1.25;overflow-wrap:break-word}
+.r-body b.nm{white-space:nowrap}
+.r-body span{display:block;color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
+.r-txt{min-width:0;display:grid;gap:5px}
+.r-body .svc-l{font-size:.95rem;color:var(--fg);display:flex!important;align-items:center;flex-wrap:nowrap;gap:6px;white-space:nowrap}
+.r-body .svc-l strong{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;padding:2px 9px;border-radius:8px;font-size:.95rem}
+.r-usr{display:flex;flex-wrap:nowrap;align-items:center;column-gap:4px;min-width:0;font-size:.9rem;color:var(--muted);line-height:1.3}
+.r-usr span{display:inline;overflow-wrap:anywhere}
+.r-usr b{color:var(--fg);font-weight:700}
+.r-usr .ul{white-space:nowrap;flex:none}
+.r-usr .un{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 auto}
+.r-usr .un b{min-width:0;overflow-wrap:anywhere}
+.r-usr .cpi{width:24px;height:24px;margin:0;flex:none;border-radius:7px}
+.r-usr .cpi svg{width:13px;height:13px}
+.tag{display:inline-block!important;margin-top:3px;font-size:.68rem!important;font-weight:800;border-radius:99px;padding:1px 8px;background:var(--ok-soft);color:var(--ok)!important}
+.r-act{display:flex;flex-direction:row;align-items:center;gap:6px}
+.cd.przo{background:var(--late-soft)!important;color:var(--late)!important;box-shadow:inset 0 0 0 1.5px var(--late)}
+.cd.przo.over{background:var(--late-soft)!important;color:var(--late)!important}
+.tag.pz{background:var(--late-soft);color:var(--late)!important;margin-left:4px}
+.tag.pz.over{background:var(--late-soft);color:var(--late)!important}
+.baixa{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:99px;padding:4px 10px 4px 7px;background:var(--ok);color:#fff;font-weight:800;font-size:.8rem;min-height:32px}
+.baixa svg{width:15px;height:15px}
+
+/* Cartão do cliente (modelo em blocos) */
+.card2{padding:6px 14px 8px}
+.c-top{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.98rem}
+.c-num{font-weight:700;min-width:30px}
+.c-top .cd{margin-left:auto;font-size:.88rem;padding:2px 12px}
+.c-top .c-cob{margin:0}
+.c-sel{margin-left:auto;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--muted);font:inherit;padding:0;min-height:26px;font-size:.98rem}
+.c-top .cd+.c-sel,.c-top .c-cob+.c-sel{margin-left:auto}
+.c-sel i{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--accent-fg)}
+.c-sel[aria-pressed=true] i{background:var(--accent);border-color:var(--accent)}
+.c-sel i svg{width:15px;height:15px}
+.c-id{display:flex;align-items:center;gap:10px;margin-top:0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.c-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.15rem;border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.late .c-av{border-color:var(--late);background:var(--late-soft);color:var(--late)}
+.today .c-av,.tomorrow .c-av{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.off .c-av{border-color:var(--line);background:var(--surface2);color:var(--muted)}
+.c-who{flex:1;min-width:0;display:grid;gap:1px}
+.c-name{background:transparent;border:0;padding:0;text-align:left;color:inherit;min-width:0;display:block}
+.c-name .nm{display:block;font-size:1.22rem;font-weight:700;line-height:1.25;white-space:nowrap}
+.c-chev{flex:none;border:0;background:transparent;color:var(--muted);width:36px;height:36px;display:grid;place-items:center;padding:0}
+.c-chev svg{width:22px;height:22px;transition:transform .15s}
+.c-chev[aria-expanded=true] svg{transform:rotate(90deg)}
+.c-kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 0;line-height:1.25;font-size:1.1rem;color:var(--muted)}
+.c-kv>b{color:var(--fg);font-weight:800;text-align:right;overflow-wrap:anywhere}
+.c-kv>b.chip{background:var(--accent-soft);color:var(--accent-ink);padding:0 12px;border-radius:8px}
+.c-pz .baixa{min-height:28px}
+.c-pz{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.c-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-top:3px}
+.c-acts .abtn{padding:4px 2px;gap:0;line-height:1.15;font-size:.95rem;background:var(--surface2)}
+.c-acts .abtn svg{width:18px;height:18px}
+.card2 .r-usr{font-size:1.02rem}
+.card2 .r-usr .cpi{width:26px;height:26px}
+.card2{border-width:1px}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .card2{border:2px solid var(--accent)}
+  :root:not([data-theme="light"]) .card2.late{border-color:var(--late)}
+  :root:not([data-theme="light"]) .card2.today,:root:not([data-theme="light"]) .card2.tomorrow{border-color:var(--warn)}
+  :root:not([data-theme="light"]) .card2.off{border-color:var(--muted)}
+}
+:root[data-theme="dark"] .baixa{color:#04140a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .baixa{color:#04140a}}
+:root[data-theme="dark"] .card2{border:2px solid var(--accent)}
+:root[data-theme="dark"] .card2.late{border-color:var(--late)}
+:root[data-theme="dark"] .card2.today,:root[data-theme="dark"] .card2.tomorrow{border-color:var(--warn)}
+:root[data-theme="dark"] .card2.off{border-color:var(--muted)}
+.card2 .xp{margin:6px -14px -8px;border-radius:0 0 16px 16px}
+.later{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.later .tg{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--fg);font-weight:800;text-align:left;padding:0;min-height:36px}
+.later .tg i{width:22px;height:22px;border-radius:7px;border:2px solid var(--accent);display:grid;place-items:center;flex:none}
+.later .tg[aria-pressed=true] i{background:var(--accent);color:var(--accent-fg)}
+.later .tg i svg{width:14px;height:14px}
+.later small{color:var(--muted)}
+.r-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+/* grade única: nome↔valor, usuário↔vencimento, Baixar e Prazo abaixo */
+.r-main{row-gap:6px;align-items:center}
+.r-txt,.r-side,.r-body{display:contents}
+.r-main>.av{grid-column:1;grid-row:1/span 3;align-self:center}
+.r-body{cursor:pointer}
+.r-main b.nm{grid-column:2;grid-row:1;align-self:center}
+.r-main .amt{grid-column:3;grid-row:1;justify-self:end;align-self:center}
+.r-main .svc-l{grid-column:2/4;grid-row:2}
+.r-main .tag{grid-column:2;grid-row:5;justify-self:start;margin:0}
+.r-main .r-usr{grid-column:2;grid-row:3;align-self:center}
+.r-main.wide b.nm{grid-column:2/4}
+.r-main.wide .amt{grid-column:3;grid-row:2}
+.r-main.wide .svc-l{grid-column:2}
+.r-main>.cd,.r-main .r-side>.cd{grid-column:3;grid-row:3;justify-self:end;align-self:center}
+.r-main .r-act{grid-column:2/4;grid-row:4;justify-self:end;display:flex;flex-direction:row;align-items:center;gap:6px}
+@media(max-width:380px){.r-main{padding:10px;column-gap:6px}.r-main>.av{width:32px;height:32px;border-radius:10px;font-size:.78rem}.r-main .cd{padding:3px 7px;font-size:.68rem}.r-main .r-usr{}.r-usr .cpi{width:24px;height:24px}.r-main .amt{font-size:.9rem}}
+.amt{font-family:var(--display);font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums}
+.cd{font-size:.78rem;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.late .cd{background:var(--late-soft);color:var(--late)} .today .cd,.tomorrow .cd{background:var(--warn-soft);color:var(--warn)} .off .cd{background:var(--surface2);color:var(--muted)}
+.xp{border-top:1px dashed var(--line);padding:9px 12px 11px;display:flex;flex-direction:column;gap:8px;background:var(--surface2)}
+.kv{display:flex;flex-direction:column;gap:6px;margin:0}
+.kv div{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.kv dt{color:var(--muted);font-size:1rem}
+.kv dd{font-size:1.08rem}
+.kv dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.abtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 2px;font-weight:700;font-size:.8rem;color:var(--fg);text-decoration:none}
+.abtn:hover{border-color:var(--accent)}
+.abtn svg{color:var(--accent-ink)} .abtn.msg svg{color:var(--ok)}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:20px}
+
+/* Controls */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px;font-weight:700;font-size:.86rem;text-decoration:none;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:800}
+.btn.danger{color:var(--late)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-width:0;font-size:1.08rem}
+textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem}
+label{display:flex;flex-direction:column;gap:5px;font-size:.98rem;font-weight:700;color:var(--muted)}
+#modal .sheet h2{font-size:1.45rem}
+#modal .chk,#modal .chk span{font-size:1.08rem}
+#modal .btn{font-size:1.08rem;min-height:48px;padding:0 20px}
+label.chk{flex-direction:row;align-items:center;gap:10px;font-size:.9rem;color:var(--fg)}
+label.chk input{width:22px;height:22px;accent-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.stack>.adm-only{display:flex;flex-direction:column;gap:10px}
+.plan{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;background:var(--surface)}
+.plan.cur{border-color:var(--accent);background:var(--accent-soft)}
+.plan .pq{flex:1;min-width:0}
+.plan .pq b{display:block;font-family:var(--display);font-size:1.15rem}
+.plan .pq small{color:var(--muted)}
+.plan .pp{text-align:right;font-family:var(--display);font-weight:800;font-size:1.05rem;white-space:nowrap}
+.plan .pp small{display:block;font-family:inherit;font-weight:600;font-size:.68rem;color:var(--muted)}
+.plan .btn{min-height:44px;padding:4px 12px;font-size:.82rem;line-height:1.2;flex:none;text-align:center}
+.admsum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admsum .tile{padding:10px}
+.admsum .v small{font-size:.72rem;color:var(--muted);font-weight:600}
+.usr{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.usr .un{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.usr .un b{overflow-wrap:anywhere}
+.usr .chipx{font-size:.66rem;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--accent-soft);color:var(--accent-ink)}
+.usr .chipx.bl{background:var(--late-soft);color:var(--late)}
+.usr .ub{display:flex;gap:6px;flex-wrap:wrap}
+.usr .ub .btn{min-height:36px;padding:0 10px;font-size:.78rem}
+.usr .upw{display:flex;gap:6px}
+.usr .upw input{flex:1;min-width:0}
+.logl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:280px;overflow-y:auto}
+.logl div{padding:7px 10px;border-bottom:1px solid var(--line);font-size:.78rem}
+.logl div:last-child{border-bottom:0}
+.logl small{color:var(--muted)}
+.bulk{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.86rem;font-weight:700;z-index:40;max-width:90%;text-align:center}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(5,8,22,.62);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--surface);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:94%;overflow:auto}
+@media(min-width:600px){.overlay{align-items:center}.sheet{border-radius:22px}}
+.overlay.left{align-items:stretch;justify-content:flex-start}
+.panel{width:min(400px,92%);background:var(--bg);overflow:auto;display:flex;flex-direction:column;gap:22px;padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px}
+.panel h3.hl{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.panel h3.hl::after{content:"";flex:1;border-top:1px solid var(--line)}
+.prof{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.prof .avt{width:52px;height:52px;border-radius:16px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.4rem;flex:none}
+.nav{display:flex;align-items:center;gap:14px;width:100%;background:transparent;border:0;text-align:left;padding:6px 0;font-weight:700;font-size:1.02rem;color:var(--fg)}
+.nav .ico{width:44px;height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent-ink);flex:none}
+button.nav:hover .ico{border-color:var(--accent)}
+.nav .lbl{flex:1;min-width:0}
+.nav .val{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
+.pfoot{color:var(--muted);font-size:.85rem;display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.tile .l{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.tile .v{font-family:var(--display);font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.svc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.svc:first-child{border-top:0}
+.svc b{display:block;overflow-wrap:anywhere}
+.svc .svb{display:flex;gap:6px;flex:none}
+.svc .svb .btn{min-height:38px;padding:0 12px}
+.svc.editing{background:var(--accent-soft);border-radius:12px;padding-inline:8px}
+.frow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-size:.9rem}
+.fbar{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--accent)}
+
+/* Fila de cobranca */
+.qwrap{background:var(--hero);color:var(--hero-fg);width:100%;max-width:480px;height:100%;max-height:760px;display:flex;flex-direction:column;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:600px){.qwrap{border-radius:26px;height:auto;min-height:560px}.overlay.q{align-items:center}}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.q-top b{font-family:var(--display);font-size:1.05rem}
+.q-top .ib{color:var(--hero-fg)}
+.q-prog{height:6px;border-radius:99px;background:var(--hero-line);overflow:hidden}
+.q-prog i{display:block;height:100%;background:var(--hero-accent);border-radius:99px}
+.q-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.q-av{width:84px;height:84px;border-radius:28px;background:var(--hero-line);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:2.4rem;margin-bottom:6px}
+.q-name{font-family:var(--display);font-size:1.5rem;font-weight:800;overflow-wrap:anywhere}
+.q-sub{color:var(--hero-muted);overflow-wrap:anywhere}
+.q-amt{font-family:var(--display);font-weight:800;font-size:2.6rem;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
+.q-st{display:inline-block;border-radius:99px;padding:4px 14px;font-weight:800;font-size:.85rem;background:var(--late-soft);color:var(--late)}
+.q-st.warn{background:var(--warn-soft);color:var(--warn)}
+.q-main{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:16px;padding:16px;font-weight:800;font-size:1.05rem;text-decoration:none;background:var(--hero-btn);color:var(--hero-btn-fg)}
+.q-prazo{display:flex;flex-direction:column;gap:8px;background:var(--hero-line);border-radius:16px;padding:12px}
+.q-prazo input{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:44px;font:inherit}
+.q-prazo .prow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-prazo .btn{min-height:44px;background:transparent!important;color:var(--hero-fg)!important;border:1px solid var(--hero-fg)!important;font-weight:800}
+.q-prazo .btn[data-q=pz-save]{background:var(--hero-btn)!important;color:var(--hero-btn-fg)!important;border-color:var(--hero-btn)!important}
+.q-prazo label{color:var(--hero-fg)}
+.q-row{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.q-row .btn{background:transparent;color:var(--hero-fg);border-color:var(--hero-line);min-height:48px}
+.q-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.overlay.r{z-index:25}
+.rsheet{background:var(--bg);width:100%;max-width:480px;height:100%;max-height:820px;display:flex;flex-direction:column}
+@media(min-width:600px){.rsheet{border-radius:22px;height:auto;max-height:92%;overflow:hidden}.overlay.r{align-items:center}}
+.r-head{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px}
+.r-scroll{flex:1;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.r-client{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+.r-client .av{width:46px;height:46px;font-size:1rem;border-radius:50%}
+.r-client small{display:block;color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.r-client b{display:block;font-family:var(--display);font-size:1.1rem}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 12px;color:inherit}
+.opt[aria-checked=true]{border-color:var(--accent)}
+.opt .oi{width:38px;height:38px;border-radius:12px;background:var(--surface2);color:var(--accent-ink);display:grid;place-items:center}
+.opt[aria-checked=true] .oi{background:var(--accent);color:var(--accent-fg)}
+.opt b{display:block;line-height:1.2}
+.opt small{display:block;color:var(--muted);font-size:.78rem;line-height:1.25}
+.opt .od{font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.opt[aria-checked=true] .od{color:var(--accent-ink)}
+.opt .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted)}
+.opt[aria-checked=true] .rd{border:6px solid var(--accent)}
+.stp{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.stp .lab{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--accent-ink);font-size:.9rem}
+.stp .row2{display:flex;align-items:center;justify-content:space-between}
+.stp .n{text-align:center;color:var(--muted)}
+.stp .n b{display:block;font-family:var(--display);font-size:2rem;line-height:1;color:var(--fg)}
+.sbtn{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center}
+.sbtn:disabled{background:var(--surface2);color:var(--muted);cursor:default}
+.r-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.r-foot small{display:block;color:var(--muted);font-size:.74rem}
+.r-foot .nv{font-family:var(--display);font-weight:800;font-size:1.4rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.cbtn{border:0;background:var(--accent);color:var(--accent-fg);border-radius:99px;padding:13px 24px;font-weight:800;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+.inrow{display:flex;gap:8px;align-items:stretch}.btn-cpem{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--accent-ink);font-weight:700;font-size:.98rem}.btn-cpem svg{width:17px;height:17px}.btn-cpem:hover{border-color:var(--accent)}
+.cpi{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;vertical-align:middle;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--accent-ink);padding:0}
+.cpi svg{width:15px;height:15px}
+.cpi:hover{border-color:var(--accent)}
+.clock{margin:0;padding:0;align-items:center;text-align:center;display:flex;flex-direction:column;line-height:1.15;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{color:var(--fg);font-size:1.08rem;font-family:var(--display)}
+@media(max-width:400px){.trow .ib,.trow .ib.sm{width:32px;height:32px}.trow .ib.add{width:36px;height:36px}.brand h1{font-size:1.02rem}.clock{font-size:.66rem}.clock b{font-size:.92rem}}
+
+.lock{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;padding:16px;overflow:auto}
+.lbox{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+.avt .lgo{width:100%;height:100%;display:block}
+.prof .avt,.lbrand .avt{background:transparent!important;overflow:hidden}
+.lbrand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:6px}.lbrand h1{font-family:var(--display);font-size:2.1rem!important;margin:0;letter-spacing:-.02em;line-height:1}
+.lbrand .avt{width:72px;height:72px;border-radius:20px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.3rem}
+.lbox p{margin:0;color:var(--muted)}
+.lbtn.bio{display:flex;align-items:center;justify-content:center;gap:8px}
+.lsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin-top:4px}
+.lsep:before,.lsep:after{content:'';flex:1;height:1px;background:var(--line)}
+.lwarn{background:var(--late-soft);color:var(--late)!important;border-radius:12px;padding:10px;font-size:.84rem}
+.lmsg{min-height:1.2em;color:var(--late)!important;font-weight:600;font-size:.86rem}
+.lbtn{min-height:46px;font-size:.95rem}
+.overlay.codes{z-index:90}
+.cyc{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--line);padding:4px;border-radius:14px}
+.cyc button{min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--fg);font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
+.cyc button.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.pixqr{align-self:center;background:#fff;padding:10px;border-radius:14px;border:1px solid var(--line);line-height:0}
+.pixqr svg{width:min(230px,62vw);height:auto;display:block}
+.pixval{text-align:center;font-family:var(--display);font-weight:800;font-size:1.5rem}
+.pixval small{display:block;font-family:inherit;font-weight:600;font-size:.78rem;color:var(--muted)}
+.pixcode{width:100%;min-height:84px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;resize:none;word-break:break-all}
+.rep{position:fixed;inset:0;z-index:80;background:#dfe3e8;overflow:auto;padding:0 0 24px;color:#111}
+.rep[hidden]{display:none}
+.rtool{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:space-between;padding:10px 12px;background:#fff;border-bottom:1px solid #cfd5dc}
+.rtool .btn{min-height:42px;padding:0 14px}
+.rhint{max-width:820px;margin:10px auto 0;padding:0 14px;font-size:.78rem;color:#4b5563}
+.paper{background:#fff;color:#111;max-width:820px;margin:12px auto;padding:22px 20px;box-shadow:0 2px 14px rgba(0,0,0,.18);font-size:12px;line-height:1.4}
+.paper h1{font-size:20px;margin:0}.paper h2{font-size:14px;margin:18px 0 6px;border-bottom:2px solid #111;padding-bottom:3px}
+.paper .sub{color:#4b5563;margin:2px 0 0}
+.paper .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.paper .sum div{border:1px solid #cfd5dc;border-radius:6px;padding:8px}
+.paper .sum small{display:block;color:#4b5563;font-size:10px;text-transform:uppercase;letter-spacing:.03em}
+.paper .sum b{font-size:15px}
+.paper table{width:100%;border-collapse:collapse;margin-top:4px}
+.paper th,.paper td{border-bottom:1px solid #d9dee4;padding:4px 5px;text-align:left;vertical-align:top}
+.paper th{background:#eef1f4;font-size:10.5px;text-transform:uppercase;letter-spacing:.02em}
+.paper td.r,.paper th.r{text-align:right;white-space:nowrap}
+.paper tfoot td{font-weight:800;border-top:2px solid #111;border-bottom:0}
+.paper tr{break-inside:avoid}
+.paper .empty{color:#6b7280;padding:6px 0}
+@media(max-width:520px){.paper{padding:14px 10px;font-size:11px}.paper .sum{grid-template-columns:1fr 1fr}.paper th,.paper td{padding:3px 3px}}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  body>*:not(#report){display:none!important}
+  .rep{position:static!important;overflow:visible!important;background:#fff!important;padding:0!important}
+  .rtool,.rhint{display:none!important}
+  .paper{box-shadow:none!important;margin:0!important;max-width:none!important;padding:0!important}
+  .paper thead{display:table-header-group}
+}
+.codegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.codegrid code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-weight:700;letter-spacing:.03em;font-size:.88rem}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw{height:46px;border-radius:14px;border:2px solid var(--line);background:var(--c);display:grid;place-items:center;color:#fff}
+.sw[aria-pressed=true]{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+@media(prefers-reduced-motion:no-preference){.btn,.abtn,.tab,.chip,.h-cta{transition:border-color .15s,background .15s,transform .1s}.h-cta:active,.q-main:active{transform:scale(.98)}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="trow">
+    <button class="ib" id="b-menu" aria-label="Abrir menu"></button>
+    <div class="brand"><h1><svg class="hlogo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626"/><stop offset="1" stop-color="#000000"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg3)"/><path d="M256 70L418 163V349L256 442L94 349V163Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="14" stroke-linejoin="round"/><path d="M186 336V176L326 336V176" fill="none" stroke="#f7dc00" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>Nexo</h1><button class="ib sm" id="b-theme" type="button"></button><button class="ib sm" id="b-color" type="button" aria-label="Trocar cor do aplicativo"></button><span class="clock" id="clock"></span></div>
+    <button class="ib sm" id="b-prof" type="button" aria-label="Perfil" aria-haspopup="true"></button>
+    <button class="ib add" id="add" aria-label="Novo cliente"></button>
+    </div>
+  <div class="pmenu" id="pmenu" hidden></div>
+  <div class="search">
+    <span id="i-search"></span>
+    <input type="search" id="q" placeholder="Buscar cliente, usuário ou serviço" aria-label="Buscar cliente">
+    <span class="count"><span id="i-users"></span><span id="count">0</span></span>
+    <button class="ib sm" id="b-sort" aria-label="Mudar ordem"></button>
+  </div>
+  </header>
+
+  <section class="hero" id="hero" aria-label="Resumo de cobrança"></section>
+
+  <section>
+    <div class="sec-h"><b>Calendário de vencimentos</b><span class="note">7 dias</span></div>
+    <div class="ribbon" id="ribbon" role="group" aria-label="Vencimentos por dia"></div>
+  </section>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Filtrar clientes"></div>
+
+  <div class="listbar"><span id="ordLabel"></span><button class="linkbtn" id="selAll" type="button">Selecionar todos</button></div>
+  <div class="list" id="list"></div>
+  <p class="note" id="exnote" hidden>Os clientes acima são exemplos para você testar. Abra o menu e use "Limpar exemplos" em Backup e importação para começar do zero.</p>
+</div>
+
+<div class="bulk" id="bulk" hidden>
+  <b id="bulkN"></b>
+  <div class="bar">
+    <button class="btn danger" id="bulkDel" type="button" aria-label="Excluir selecionados"></button>
+    <button class="btn" id="bulkClear" type="button">Limpar</button>
+    <button class="btn primary" id="bulkRenew" type="button">Renovar</button>
+  </div>
+</div>
+
+<div class="overlay r" id="renew" hidden><div class="rsheet" id="rbody"></div></div>
+
+<div class="overlay q" id="queue" hidden><div class="qwrap" id="qbody"></div></div>
+
+<div class="overlay left" id="drawer" hidden>
+  <aside class="panel" id="panel" role="dialog" aria-label="Menu">
+    <div class="prof"><span class="avt"><svg class="lgo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626"/><stop offset="1" stop-color="#000000"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg1)"/><path d="M256 70L418 163V349L256 442L94 349V163Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="14" stroke-linejoin="round"/><path d="M186 336V176L326 336V176" fill="none" stroke="#f7dc00" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div style="flex:1;min-width:0"><h2>Nexo</h2><span class="note">Gestão de clientes</span></div><button class="ib" id="b-close" aria-label="Fechar menu"></button></div>
+
+    <div id="menuView" class="stack" style="gap:22px">
+      <div class="stack" style="gap:4px"><h3 class="hl">Resumo</h3>
+        <div class="nav"><span class="ico" data-i="wallet"></span><span class="lbl">Recebido no mês</span><span class="val" id="v-rec">R$ 0,00</span></div>
+        <div class="nav"><span class="ico" data-i="tag"></span><span class="lbl">A receber</span><span class="val" id="v-arec">R$ 0,00</span></div>
+        <div class="nav"><span class="ico" data-i="users"></span><span class="lbl">Ativos</span><span class="val" id="v-ativos">0</span></div>
+        <div class="nav"><span class="ico" data-i="users"></span><span class="lbl">Cadastrados</span><span class="val" id="v-total">0</span></div>
+      </div>
+      <div class="stack" style="gap:4px"><h3 class="hl">Funcionalidades</h3>
+        <button type="button" class="nav" data-open="queue"><span class="ico" data-i="bolt"></span><span class="lbl">Fila de cobrança</span></button>
+        <button type="button" class="nav" data-open="fin"><span class="ico" data-i="chart"></span><span class="lbl">Financeiro</span></button>
+        <button type="button" class="nav" data-open="backup"><span class="ico" data-i="down"></span><span class="lbl">Backup e importação</span></button>
+        <button type="button" class="nav" data-open="svc"><span class="ico" data-i="brief"></span><span class="lbl">Meus serviços</span></button>
+        <button type="button" class="nav" data-open="mass"><span class="ico" data-i="swap"></span><span class="lbl">Alterar serviço em massa</span></button>
+        <button type="button" class="nav" data-open="msg"><span class="ico" data-i="msg"></span><span class="lbl">Mensagens de cobrança</span></button>
+        <button type="button" class="nav" data-open="plan"><span class="ico" data-i="star"></span><span class="lbl">Planos</span></button>
+        <button type="button" class="nav" data-open="adm"><span class="ico" data-i="users"></span><span class="lbl">Administração</span></button>
+        <button type="button" class="nav" data-open="rel"><span class="ico" data-i="doc"></span><span class="lbl">Relatórios</span></button>
+        <button type="button" class="nav" data-open="seg"><span class="ico" data-i="lock"></span><span class="lbl">Segurança</span></button>
+        <button type="button" class="nav" data-open="color"><span class="ico" data-i="palette"></span><span class="lbl">Cor do aplicativo</span></button>
+        <button type="button" class="nav" id="theme"><span class="ico" data-i="sun"></span><span class="lbl" id="themeLbl">Modo escuro</span></button>
+      </div>
+    </div>
+
+    <div id="secView" class="stack" style="gap:18px" hidden>
+      <button class="btn" id="secBack" type="button" style="align-self:flex-start">Voltar ao menu</button>
+      <section class="sec" data-sec="fin"><h3>Financeiro</h3><div class="stack" id="finBox"></div></section>
+      <section class="sec" data-sec="svc"><h3>Serviços</h3>
+        <div class="stack">
+          <div id="svcList"></div>
+          <div class="grid2">
+            <label for="s-nome">Nome do serviço<input id="s-nome" placeholder="Ex.: Plano Premium"></label>
+            <label for="s-valor">Valor (R$) · opcional<input id="s-valor" inputmode="decimal" placeholder="49,90"></label>
+          </div>
+          <div class="grid2">
+            <label for="s-meses">Cobrança<select id="s-meses"><option value="1">Mensal</option><option value="3">Trimestral</option><option value="6">Semestral</option><option value="12">Anual</option></select></label>
+            <label>&nbsp;<button type="button" class="btn primary" id="s-add">Adicionar serviço</button></label>
+            <button type="button" class="btn" id="s-cancel" hidden style="grid-column:1/-1">Cancelar edição</button>
+          </div>
+          <p class="note" style="margin:0">Ao escolher um serviço no cliente, o serviço e o valor são preenchidos sozinhos. Ao renovar, o vencimento avança o período do serviço.</p>
+        </div>
+      </section>
+      <section class="sec" data-sec="msg"><h3>Mensagens de cobrança</h3>
+        <div class="stack">
+          <label for="tpl">Lembrete (vence hoje ou em breve)</label>
+          <textarea id="tpl"></textarea>
+          <label for="tplLate">Cobrança de atraso (já venceu)</label>
+          <textarea id="tplLate"></textarea>
+          <p class="note" style="margin:0">Use {saudacao} (Bom dia, Boa tarde ou Boa noite, conforme o horário do envio), {nome}, {usuario}, {valor}, {data} e {dias} (dias de atraso). Se o texto não tiver {saudacao}, o app coloca a saudação no começo. O app escolhe o texto certo para cada cliente.</p>
+          <div class="bar"><button class="btn" id="resetTpl" type="button">Restaurar mensagens padrão</button></div>
+        </div>
+      </section>
+      <section class="sec" data-sec="backup"><h3>Backup e importação</h3>
+        <div class="stack">
+          <label for="csv">Colunas: nome;telefone;plano;valor;vencimento;usuario;hora;email</label>
+          <textarea id="csv" placeholder="Cole aqui o texto do Excel para importar"></textarea>
+          <div class="bar">
+            <button class="btn" id="exp" type="button">Gerar backup</button>
+            <button class="btn" id="copy" type="button">Copiar</button>
+            <button class="btn primary" id="imp" type="button">Importar clientes</button>
+            <label class="btn" style="flex-direction:row;color:var(--fg)">Abrir arquivo .csv<input type="file" id="file" accept=".csv,.txt" hidden></label>
+            <button class="btn danger" id="clr" type="button">Limpar exemplos</button>
+          </div>
+          <p class="note" style="margin:0">Os dados ficam salvos neste navegador. Faça o backup de vez em quando e guarde o texto em um lugar seguro.</p>
+        </div>
+      </section>
+      <section class="sec" data-sec="plan"><h3>Planos</h3><div class="stack" id="planBox"></div></section>
+      <section class="sec" data-sec="adm"><h3>Administração</h3><div class="stack" id="admBox"></div></section>
+      <section class="sec" data-sec="rel"><h3>Relatórios</h3><div class="stack">
+        <p class="note" style="margin:0">Gere o relatório de todos os clientes, com pagamentos recebidos, para imprimir ou salvar em PDF.</p>
+        <label for="rel-m">Mês<input id="rel-m" type="month"></label>
+        <button class="btn primary" type="button" data-rel="m">Gerar relatório do mês</button>
+        <label for="rel-y">Ano<input id="rel-y" type="number" inputmode="numeric" min="2000" max="2100"></label>
+        <button class="btn primary" type="button" data-rel="y">Gerar relatório do ano</button>
+      </div></section>
+      <section class="sec" data-sec="seg"><h3>Segurança</h3><div class="stack" id="segBox"></div></section>
+      <section class="sec" data-sec="color"><h3>Cor do aplicativo</h3>
+        <div class="stack">
+          <div class="swatches" id="swatches" role="group" aria-label="Cores"></div>
+          <label for="c-custom">Outra cor<input type="color" id="c-custom" value="#f7dc00" style="height:46px;padding:4px"></label>
+          <button class="btn" id="c-reset" type="button">Voltar à cor padrão</button>
+          <p class="note" style="margin:0">A cor vale para botões, abas, destaques e para o painel do topo. Fica salva neste navegador.</p>
+        </div>
+      </section>
+      <section class="sec" data-sec="mass"><h3>Alterar serviço em massa</h3>
+        <div class="stack">
+          <p class="note" id="massInfo" style="margin:0"></p>
+          <label for="mass-svc">Novo serviço<select id="mass-svc"></select></label>
+          <label class="chk" for="mass-val"><input id="mass-val" type="checkbox" checked>Atualizar também o valor</label>
+          <button class="btn primary" id="mass-go" type="button">Aplicar aos selecionados</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="pfoot"><span id="upd"></span><span>Versão 2.0 · Web</span></div>
+  </aside>
+</div>
+
+<div class="rep" id="report" hidden><div class="rtool"><button type="button" class="btn" data-rp="close">Voltar</button><button type="button" class="btn primary" data-rp="print">Imprimir / Salvar PDF</button></div><div class="paper" id="paper"></div><p class="rhint">Na janela de impressão, escolha "Salvar como PDF" para gerar o arquivo. Se ela não abrir, use o menu do navegador e escolha Imprimir.</p></div>
+<div class="lock" id="lock" hidden><form class="lbox" id="lbox" autocomplete="on"></form></div>
+<div class="overlay codes" id="codes" hidden><div class="sheet" id="codesBody"></div></div>
+<div class="overlay codes" id="pix" hidden><div class="sheet" id="pixBody"></div></div>
+
+<div class="overlay" id="modal" hidden>
+  <form class="sheet" id="form" autocomplete="off">
+    <h2 id="mtitle">Novo cliente</h2>
+    <label for="f-nome">Nome<input id="f-nome" required></label>
+    <div class="grid2">
+      <label for="f-user">Usuário (opcional)<input id="f-user" placeholder="t4vmww"></label>
+      <label for="f-tel">WhatsApp (com DDD)<input id="f-tel" inputmode="tel" placeholder="(11) 99999-0000" required></label>
+    </div>
+    <label for="f-prazo">Prazo para pagar (opcional)<input id="f-prazo" type="date"></label>
+    <label for="f-senha">Senha (opcional)<input id="f-senha" autocomplete="off" autocapitalize="none" placeholder="senha do cliente"></label>
+    <label for="f-email">E-mail (opcional)<span class="inrow"><input id="f-email" type="email" inputmode="email" placeholder="cliente@email.com"><button type="button" class="btn-cpem" id="f-cpem" aria-label="Copiar e-mail"><span data-i="copy"></span>Copiar</button></span></label>
+    <label for="f-servico">Serviço cadastrado<select id="f-servico"></select></label>
+    <div class="grid2">
+      <label for="f-plano">Serviço<input id="f-plano" placeholder="Mensal"></label>
+      <label for="f-valor">Valor (R$) · opcional<input id="f-valor" inputmode="decimal" placeholder="35,00"></label>
+    </div>
+    <div class="grid2">
+      <label for="f-venc">Vencimento<input id="f-venc" type="date" required></label>
+      <label for="f-hora">Hora (opcional)<input id="f-hora" type="time"></label>
+    </div>
+    <label class="chk" for="f-ativo"><input id="f-ativo" type="checkbox" checked>Cliente ativo</label>
+    <div class="bar" style="justify-content:space-between">
+      <button type="button" class="btn danger" id="del" hidden>Excluir</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn" id="cancel">Cancelar</button>
+      <button type="submit" class="btn primary">Salvar</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* QR Code generator (c) Kazuhiko Arase, MIT license - http://www.d-project.com/ */
+var QRCodeLib=(function(){var __m={};
+(function(){__m['QRMode'] = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+})();
+(function(){__m['QRErrorCorrectLevel'] = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+})();
+(function(){__m['QRMaskPattern'] = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+})();
+(function(){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+__m['QRMath'] = QRMath;
+
+})();
+(function(){var QRMath = __m['QRMath'];
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+__m['QRPolynomial'] = QRPolynomial;
+
+})();
+(function(){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+__m['QRBitBuffer'] = QRBitBuffer;
+
+})();
+(function(){var QRMode = __m['QRMode'];
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+__m['QR8bitByte'] = QR8bitByte;
+
+})();
+(function(){var QRErrorCorrectLevel = __m['QRErrorCorrectLevel'];
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+__m['QRRSBlock'] = QRRSBlock;
+
+})();
+(function(){var QRMode = __m['QRMode'];
+var QRPolynomial = __m['QRPolynomial'];
+var QRMath = __m['QRMath'];
+var QRMaskPattern = __m['QRMaskPattern'];
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+__m['QRUtil'] = QRUtil;
+
+})();
+(function(){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = __m['QR8bitByte'];
+var QRUtil = __m['QRUtil'];
+var QRPolynomial = __m['QRPolynomial'];
+var QRRSBlock = __m['QRRSBlock'];
+var QRBitBuffer = __m['QRBitBuffer'];
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+__m['index'] = QRCode;
+
+})();
+return __m['index']})();
+</script>
+<script>
+(function(){
+  var KEY='mensalis.v1';
+  var OLD_TPL='Olá {nome}, tudo bem? Passando para lembrar que sua mensalidade do plano {plano}, no valor de {valor}, vence em {data}. Qualquer dúvida, é só responder aqui.';
+  var PREV_TPL='Olá {nome}, tudo bem? Passando para lembrar que sua mensalidade, no valor de {valor}, vence em {data}. Qualquer dúvida, é só responder aqui.';
+  var DEFAULT_TPL='{saudacao}, {nome}, tudo bem? Passando para lembrar que sua mensalidade, no valor de {valor}, vence em {data}. Qualquer dúvida, é só responder aqui.';
+  var OLD_LATE='Olá {nome}, tudo bem? Sua mensalidade do plano {plano} ({valor}) venceu em {data}, há {dias} dia(s). Pode nos confirmar o pagamento? Se já pagou, é só desconsiderar esta mensagem.';
+  var PREV_LATE='Olá {nome}, tudo bem? Sua mensalidade de {valor} venceu em {data}, há {dias} dia(s). Pode nos confirmar o pagamento? Se já pagou, é só desconsiderar esta mensagem.';
+  var DEFAULT_LATE='{saudacao}, {nome}, tudo bem? Sua mensalidade de {valor} venceu em {data}, há {dias} dia(s). Pode nos confirmar o pagamento? Se já pagou, é só desconsiderar esta mensagem.';
+  function cleanTpl(t){if(t===OLD_TPL||t===PREV_TPL)return DEFAULT_TPL;if(t===OLD_LATE||t===PREV_LATE)return DEFAULT_LATE;return String(t).replace(/\s+do plano \{(plano|servico|serviço)\}/gi,'')}
+  var state={clientes:[],pagamentos:[],servicos:[],tpl:DEFAULT_TPL,tplLate:DEFAULT_LATE};
+  var filtro='todos', busca='', ord=0, sel={}, openId=null, editId=null, delArmed=false, delPend=false;
+  var qIds=[], qi=0, qStats={cob:0,pagos:0,pul:0};
+  var ORD=[['venc','Vencimento mais próximo'],['nome','Nome (A-Z)'],['valor','Maior valor']];
+  var FILTROS=[['todos','Todos'],['ativo','Ativos'],['today','Vence hoje'],['tomorrow','Vence amanhã'],['soon','A vencer']];
+  var PER={1:'Mensal',3:'Trimestral',6:'Semestral',12:'Anual'};
+
+  function svg(p,s){s=s||22;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+  var I={
+    menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    sort:svg('<path d="M8 4v16M8 4 4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/>',20),
+    plus:svg('<path d="M12 5v14M5 12h14"/>'),
+    search:svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',20),
+    users:svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5c2.2.7 3.5 2.6 3.5 5.5"/>',18),
+    renew:svg('<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>'),
+    msg:svg('<path d="M4 5h16v11H9l-5 4z"/>'),
+    copy:svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'),
+    edit:svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    close:svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    check:svg('<path d="m5 12 5 5 9-10"/>'),
+    bolt:svg('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>'),
+    wallet:svg('<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>'),
+    tag:svg('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>'),
+    chart:svg('<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-8"/>'),
+    down:svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+    brief:svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'),
+    swap:svg('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>'),
+    sun:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>'),
+    moon:svg('<path d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z"/>'),
+    trash:svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',20),
+    palette:svg('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.4-1.2.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/>'),
+    cal:svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>'),
+    calok:svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/>'),
+    minus:svg('<path d="M5 12h14"/>'),
+    chev:svg('<path d="m9 6 6 6-6 6"/>'),
+    back:svg('<path d="m15 5-7 7 7 7"/>'),
+    lock:svg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    user:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),
+    out:svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
+    users:svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2 .7 3.5 2.4 3.5 5.6"/>'),
+    star:svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+    doc:svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
+    layers:svg('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',18)
+  };
+
+  function $(id){return document.getElementById(id)}
+  function load(){
+    try{var r=localStorage.getItem(KEY); if(r){var s=JSON.parse(r); if(s&&s.clientes){state=s; if(!state.tpl)state.tpl=DEFAULT_TPL; if(!state.tplLate)state.tplLate=DEFAULT_LATE; state.tpl=cleanTpl(state.tpl); state.tplLate=cleanTpl(state.tplLate); if(!state.pagamentos)state.pagamentos=[]; if(!state.servicos)state.servicos=[]; return}}}catch(e){}
+    seed();
+  }
+  function save(){if(SEC.on){secPersist();return}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function iso(d){var m=d.getMonth()+1,day=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day}
+  function today(){return iso(new Date())}
+  function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+  function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+  function addMonths(s,n){
+    var d=parse(s),day=d.getDate();
+    d.setDate(1);d.setMonth(d.getMonth()+n);
+    var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    d.setDate(Math.min(day,last));return iso(d);
+  }
+  function diff(s){return Math.round((parse(s)-parse(today()))/86400000)}
+  function brl(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+  function brlo(n){return n?brl(n):'Sem valor'}
+  function br(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+  function fmtVenc(c){return br(c.venc)+(c.hora?' '+c.hora:'')}
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  function num(v){v=String(v).replace(/[R$\s]/g,'');if(v.indexOf(',')>-1)v=v.replace(/\./g,'').replace(',','.');var n=parseFloat(v);return isNaN(n)?0:n}
+  function find(id){return state.clientes.filter(function(x){return x.id===id})[0]}
+  function svcOf(c){return state.servicos.filter(function(s){return s.id===c.sid})[0]}
+  function svcName(c){var s=svcOf(c);return ((s&&s.nome)||c.plano||'Sem serviço')}
+
+  function seed(){
+    var t=today();
+    state.clientes=[
+      {id:uid(),nome:'Marcos Teixeira',user:'mteixeira',tel:'11988880001',plano:'Mensal',valor:35,venc:addDays(t,-6),hora:'11:46',ex:1},
+      {id:uid(),nome:'Ana Paula Ribeiro',user:'anap2231',tel:'21977770002',plano:'Trimestral',valor:90,venc:addDays(t,-1),hora:'18:20',ex:1},
+      {id:uid(),nome:'Studio Flor de Lis',user:'flordelis',tel:'31966660003',plano:'Mensal',valor:59.9,venc:t,hora:'23:59',ex:1},
+      {id:uid(),nome:'João Batista',user:'jbatista',tel:'41955550004',plano:'Mensal',valor:35,venc:addDays(t,1),hora:'09:30',ex:1},
+      {id:uid(),nome:'Carla Mendes',user:'carlam',tel:'51944440005',plano:'Mensal',valor:45,venc:addDays(t,3),hora:'12:00',ex:1},
+      {id:uid(),nome:'Oficina do Beto',user:'betoauto',tel:'71933330006',plano:'Semestral',valor:240,venc:addDays(t,9),hora:'15:10',ex:1},
+      {id:uid(),nome:'Lúcia Fontes',user:'lufontes',tel:'85911110008',plano:'Mensal',valor:35,venc:addDays(t,3),hora:'10:20',ex:1},
+      {id:uid(),nome:'Renata Alves',user:'renata77',tel:'81922220007',plano:'Mensal',valor:35,venc:addDays(t,-40),hora:'10:00',ativo:false,ex:1}
+    ];
+    state.pagamentos=[{cid:'x',valor:35,data:addDays(t,-3),ex:1},{cid:'x',valor:45,data:addDays(t,-8),ex:1}];
+    state.servicos=[{id:'s1',nome:'Mensal',valor:35,meses:1,ex:1},{id:'s2',nome:'Trimestral',valor:90,meses:3,ex:1},{id:'s3',nome:'Semestral',valor:240,meses:6,ex:1}];
+    state.clientes.forEach(function(c){var s=state.servicos.filter(function(x){return x.nome===c.plano})[0];if(s)c.sid=s.id});
+    state.tpl=DEFAULT_TPL;state.tplLate=DEFAULT_LATE;
+  }
+
+  function status(c){
+    var d=diff(c.venc);
+    if(c.ativo===false)return {k:'off',t:'Inativo',cd:'inativo',d:d};
+    if(d<0)return {k:'late',t:'Vencido há '+(-d)+(d===-1?' dia':' dias'),cd:'−'+(-d)+' d',d:d};
+    if(d===0)return {k:'today',t:'Vence hoje',cd:'hoje',d:d};
+    if(d===1)return {k:'tomorrow',t:'Vence amanhã',cd:'amanhã',d:d};
+    return {k:'ok',t:'Em dia',cd:'restam '+d+' d',d:d};
+  }
+  function match(r){
+    var a=r.c.ativo!==false,d=r.s.d;
+    if(filtro.indexOf('day:')===0)return a&&r.c.venc===filtro.slice(4);
+    switch(filtro){
+      case 'ativo':return a&&d>=0; case 'inativo':return !a;
+      case 'late':return a&&d<0; case 'today':return a&&d===0; case 'tomorrow':return a&&d===1;
+      case 'soon':return a&&d>=1; case 'receber':return a&&(d===0||d===1||!!r.c.pend||!!r.c.prazo);
+    }
+    return true;
+  }
+
+  function saudacao(){var h=new Date().getHours();return h>=5&&h<12?'Bom dia':(h>=12&&h<18?'Boa tarde':'Boa noite')}
+  function fillTpl(c){
+    var d=diff(c.venc), t=d<0?state.tplLate:state.tpl;
+    if(t.indexOf('{saudacao}')<0)t='{saudacao}! '+t;
+    if(!c.valor)t=t.replace(/,? no valor de \{valor\},?/g,'').replace(/ \(\{valor\}\)/g,'').replace(/ de \{valor\}/g,'').replace(/\{valor\}/g,'');
+    return t.replace(/\{saudacao\}/g,saudacao()).replace(/\{nome\}/g,c.nome.split(' ')[0]).replace(/\{usuario\}/g,c.user||'').replace(/\{valor\}/g,brl(c.valor)).replace(/\{data\}/g,br(c.venc)).replace(/\{dias\}/g,Math.abs(d)).replace(/\{(plano|servico|serviço)\}/g,svcName(c));
+  }
+  function waLink(c){
+    var tel=String(c.tel).replace(/\D/g,''); if(tel&&tel.length<=11)tel='55'+tel;
+    return 'https://wa.me/'+tel+'?text='+encodeURIComponent(fillTpl(c));
+  }
+  function info(c){
+    return c.nome+(c.user?'\nUsuário: '+c.user:'')+(c.email?'\nE-mail: '+c.email:'')+'\nServiço: '+svcName(c)+'\nValor: '+brlo(c.valor)+'\nVencimento: '+fmtVenc(c);
+  }
+  function copyText(t,msg){
+    var ok=function(){toast(msg||'Dados copiados')};
+    var fb=function(){
+      try{var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var r=document.execCommand('copy');document.body.removeChild(a);r?ok():toast('Não foi possível copiar')}
+      catch(e){toast('Não foi possível copiar')}
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
+  }
+  function renew(c,nv,amt){
+    logAct('Renovou '+c.nome);
+    state.pagamentos.push({cid:c.id,valor:amt!=null?amt:c.valor,data:today()});
+    var sv=svcOf(c); c.venc=nv||addMonths(c.venc,sv?sv.meses:1); c.ativo=true; c.cob='';
+  }
+  /* Tela de renovacao */
+  var rc=null,rMode='same',rN=1,rCustom='',rFromQueue=false,rLater=false,rPrazo='';
+  function baixa(c){if(!c||(!c.pend&&!c.prazo))return;logAct('Baixa de '+c.nome);state.pagamentos.push({cid:c.id,valor:(c.pend&&c.pend.valor)||c.valor,data:today()});delete c.pend;delete c.prazo;save()}
+  function rDate(mode){
+    var v=rc.venc;
+    if(mode==='30')return addDays(v,30*rN);
+    if(mode==='31')return addDays(v,31*rN);
+    if(mode==='custom')return rCustom||v;
+    return addMonths(v,rN);
+  }
+  function rAmount(){
+    if(rMode==='custom')return rc.valor;
+    var sv=svcOf(rc),per=sv?sv.meses:1;
+    return Math.round(rc.valor*rN/per*100)/100;
+  }
+  function openRenew(id,fq){
+    rFromQueue=!!fq;rc=find(id);if(!rc)return;
+    var sv=svcOf(rc);rN=sv?sv.meses:1;rMode='same';rCustom=addMonths(rc.venc,1);rLater=false;rPrazo=addDays(today(),3);
+    $('renew').hidden=false;renderRenew();
+  }
+  function renderRenew(){
+    var c=rc,nv=rDate(rMode),dd=diff(nv);
+    var opts=[['30',I.renew,'30 dias','Soma 30 dias corridos por mês'],['31',I.cal,'31 dias','Soma 31 dias corridos por mês'],['same',I.calok,'Mesmo dia do vencimento','Mantém o dia do vencimento original'],['custom',I.edit,'Data personalizada','Escolha livremente a nova data']];
+    var h='<div class="r-head"><button class="ib" data-rclose aria-label="Voltar">'+I.back+'</button><h2>Renovar cliente</h2></div><div class="r-scroll">'+
+      '<div class="r-client"><span class="av">'+esc((c.nome||'?').trim().charAt(0).toUpperCase())+'</span><div style="min-width:0"><small>Renovando cliente</small><b>'+esc(c.user||c.nome)+'</b><span class="cd" style="display:inline-block;margin-top:3px">Vence em '+br(c.venc)+'</span></div></div>'+
+      '<h3 style="margin:6px 0 0">Como deseja renovar?</h3>';
+    opts.forEach(function(o){
+      h+='<button type="button" class="opt" role="radio" aria-checked="'+(rMode===o[0])+'" data-rm="'+o[0]+'"><span class="oi">'+o[1]+'</span><span><b>'+o[2]+'</b><small>'+o[3]+'</small></span><span class="od">'+br(rDate(o[0]))+'</span><span class="rd"></span></button>';
+    });
+    if(rMode==='custom')h+='<label for="r-date">Nova data de vencimento<input id="r-date" type="date" value="'+rCustom+'"></label>';
+    var dis=rMode==='custom';
+    h+='<div class="stp"><span class="lab">'+I.layers+'Quantidade de meses</span><div class="row2"><button class="sbtn" data-rstep="-1" aria-label="Menos um mês"'+(dis||rN<=1?' disabled':'')+'>'+I.minus+'</button>'+
+      '<div class="n"><b>'+rN+'</b>'+(rN===1?'mês':'meses')+'</div><button class="sbtn" data-rstep="1" aria-label="Mais um mês"'+(dis?' disabled':'')+'>'+I.plus+'</button></div></div>'+
+      '<div class="later"><button type="button" class="tg" data-rlater aria-pressed="'+rLater+'"><i>'+(rLater?I.check:'')+'</i>Cliente vai pagar depois</button>'+(rLater?'<label for="r-prazo" style="font-size:.85rem;font-weight:700">Prazo para pagar<input id="r-prazo" type="date" min="'+today()+'" value="'+rPrazo+'"></label><small>Renova agora, mas só registra o pagamento quando você der baixa em "A receber".</small>':'<small>Marque se renovar agora e receber depois.</small>')+'</div></div>'+
+      '<div class="r-foot"><div><small>NOVO VENCIMENTO</small><div class="nv">'+br(nv)+'</div><small>'+(dd>=0?'daqui a '+dd+(dd===1?' dia':' dias'):'há '+(-dd)+(dd===-1?' dia':' dias'))+(rLater?' · paga até '+br(rPrazo):' · registra '+brl(rAmount()))+'</small></div>'+
+      '<button class="cbtn" data-rok>'+I.check+'CONFIRMAR</button></div>';
+    $('rbody').innerHTML=h;
+  }
+  $('renew').addEventListener('click',function(e){
+    var t=e.target;
+    if(t===$('renew')||t.closest('[data-rclose]')){$('renew').hidden=true;rFromQueue=false;return}
+    if(t.closest('[data-rlater]')){rLater=!rLater;renderRenew();return}
+    var m=t.closest('[data-rm]'),st=t.closest('[data-rstep]');
+    if(m){rMode=m.dataset.rm;renderRenew();return}
+    if(st){rN=Math.max(1,rN+(+st.dataset.rstep));renderRenew();return}
+    if(t.closest('[data-rok]')){
+      var nv=rDate(rMode);if(!nv)return;
+      if(rLater){
+        if(!rPrazo){toast('Escolha o prazo para pagar');return}
+        var am=rAmount();rc.venc=nv;rc.ativo=true;rc.cob='';rc.pend={valor:(rc.pend?rc.pend.valor:0)+am};rc.prazo=rPrazo;
+        save();$('renew').hidden=true;render();toast('Renovado até '+br(nv)+' · a receber até '+br(rPrazo));
+      }else{
+        renew(rc,nv,rAmount());if(!rc.pend)delete rc.prazo;save();$('renew').hidden=true;render();toast('Renovado até '+br(nv));
+      }
+      if(rFromQueue){rFromQueue=false;qPrazo=false;qStats.pagos++;qNext()}
+    }
+  });
+  $('renew').addEventListener('change',function(e){if(e.target.id==='r-date'){rCustom=e.target.value;renderRenew()}if(e.target.id==='r-prazo'){rPrazo=e.target.value;renderRenew()}});
+  function queueList(){
+    var t=today();
+    return state.clientes.filter(function(c){var d=diff(c.venc);return c.ativo!==false&&(d===0||d===1)}).sort(function(a,b){return ((a.cob===t)-(b.cob===t))||a.venc.localeCompare(b.venc)});
+  }
+
+  /* Painel principal */
+  function stats(){
+    var o={late:0,lateV:0,td:0,tdV:0,tm:0,tmV:0,wk:0,wkV:0,ativos:0,rec:0,pend:0,pr:0,prV:0},ym=today().slice(0,7);
+    state.clientes.forEach(function(c){
+      if(c.ativo===false)return;
+      var d=diff(c.venc); o.ativos++;
+      if(d<0){o.late++;o.lateV+=c.valor}
+      else if(d===0){o.td++;o.tdV+=c.valor}
+      else if(d===1){o.tm++;o.tmV+=c.valor}
+      if((c.pend||c.prazo)&&d!==0&&d!==1){o.pr++;o.prV+=c.pend?(c.pend.valor||c.valor):c.valor}
+      else if(d<=7){o.wk++;o.wkV+=c.valor}
+      if(d<=0||c.venc.slice(0,7)===ym)o.pend+=c.valor;
+    });
+    state.pagamentos.forEach(function(p){if(p.data.slice(0,7)===ym)o.rec+=p.valor});
+    return o;
+  }
+  function renderHero(){
+    var s=stats(),ql=queueList(),n=ql.length,dn=ql.filter(function(c){return c.cob===today()}).length,owed=s.tdV+s.tmV+s.prV;
+    var recN=0,recV=0;state.clientes.forEach(function(c){var dd=diff(c.venc);if(c.ativo!==false&&(dd===0||dd===1||c.pend||c.prazo)){recN++;recV+=c.pend?(c.pend.valor||c.valor):c.valor}});
+    var pct=(s.rec+s.pend)>0?Math.round(s.rec/(s.rec+s.pend)*100):0,C=2*Math.PI*34;
+    $('hero').innerHTML=
+      '<div class="h-top"><div style="min-width:0"><span class="h-l">A receber</span><div class="h-v">'+brl(owed)+'</div>'+
+        '<span class="h-s">'+(s.td+s.tm+s.pr)+(s.td+s.tm+s.pr===1?' cliente':' clientes')+' · '+s.td+' hoje · '+s.tm+' amanhã'+(s.pr?' · '+s.pr+' com prazo':'')+'</span></div>'+
+      '<div class="h-right"><button type="button" class="chip rec-c hchip" data-r="receber" aria-pressed="'+(filtro==='receber')+'" aria-label="Filtrar clientes a receber"><span class="cw">A receber</span><b class="cn">'+recN+'</b><span class="cc">'+(recV?'R$'+Math.round(recV):'—')+'</span></button>'+
+      '<div class="ring" role="img" aria-label="'+pct+'% do mês recebido"><svg viewBox="4 4 76 76" width="80" height="80"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--hero-line)" stroke-width="8"/>'+
+        '<circle cx="42" cy="42" r="34" fill="none" stroke="var(--hero-accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct/100)).toFixed(1)+'" transform="rotate(-90 42 42)"/></svg>'+
+        '<b>'+pct+'%</b></div></div></div>'+
+      '<div class="h-stats"><div><span>Recebido no mês</span><b>'+brl(s.rec)+'</b></div><div><span>Próximos 7 dias</span><b>'+brl(s.wkV)+'</b></div><div><span>Clientes ativos</span><b>'+s.ativos+'</b></div></div>'+
+      '<button class="h-cta" id="qStart" type="button"'+(n?'':' disabled')+'>'+I.bolt+(n?'Vencendo hoje e amanhã · '+n+(dn?' ('+dn+' já cobrados)':''):'Nada vencendo hoje ou amanhã')+'</button>';
+    $('v-rec').textContent=brl(s.rec); $('v-arec').textContent=brl(owed); $('v-ativos').textContent=s.ativos; $('v-total').textContent=state.clientes.length;
+  }
+
+  function renderRibbon(){
+    var t=today(),late=0,lateV=0,rec=0,recV=0,days=[],max=1,i;
+    state.clientes.forEach(function(c){if(c.ativo!==false&&diff(c.venc)<0){late++;lateV+=c.valor}var dd=diff(c.venc);if(c.ativo!==false&&(dd===0||dd===1||c.pend||c.prazo)){rec++;recV+=c.pend?(c.pend.valor||c.valor):c.valor}});
+    for(i=0;i<7;i++){
+      var ds=addDays(t,i),n=0,v=0;
+      state.clientes.forEach(function(c){if(c.ativo!==false&&c.venc===ds){n++;v+=c.valor}});
+      days.push({ds:ds,n:n,v:v});if(v>max)max=v;
+    }
+    if(lateV>max)max=lateV;if(recV>max)max=recV;
+    var h='<button type="button" class="chip late-c" data-r="late" aria-pressed="'+(filtro==='late')+'"><span class="cw">Vencidos</span><b class="cn">'+late+'</b><span class="cbar"><i style="height:'+Math.round(lateV/max*100)+'%"></i></span><span class="cc">'+(lateV?'R$'+Math.round(lateV):'—')+'</span></button>';
+    h+=days.map(function(d,i){
+      var wd=i===0?'Hoje':parse(d.ds).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+      return '<button type="button" class="chip'+(i===0?' today-c':'')+'" data-r="day:'+d.ds+'" aria-pressed="'+(filtro==='day:'+d.ds)+'" aria-label="'+br(d.ds)+', '+d.n+' vencimentos"><span class="cw">'+wd+'</span><b class="cn">'+parse(d.ds).getDate()+'</b><span class="cbar"><i style="height:'+Math.round(d.v/max*100)+'%"></i></span><span class="cc">'+(d.n||'—')+'</span></button>';
+    }).join('');
+    $('ribbon').innerHTML=h;
+  }
+
+  function renderTabs(){
+    $('tabs').innerHTML=FILTROS.map(function(f){
+      return '<button type="button" class="tab" data-f="'+f[0]+'" aria-pressed="'+(filtro===f[0])+'">'+f[1]+'</button>'}).join('');
+  }
+
+  function visible(){
+    var q=busca.toLowerCase(), k=ORD[ord][0];
+    return state.clientes.map(function(c){return {c:c,s:status(c)}}).filter(function(r){
+      if(!match(r))return false;
+      if(!q)return true;
+      return (r.c.nome+' '+r.c.tel+' '+(r.c.user||'')+' '+svcName(r.c)).toLowerCase().indexOf(q)>-1;
+    }).sort(function(a,b){
+      if(k==='nome')return a.c.nome.localeCompare(b.c.nome,'pt-BR');
+      if(k==='valor')return b.c.valor-a.c.valor;
+      return a.c.venc.localeCompare(b.c.venc)||(a.c.hora||'').localeCompare(b.c.hora||'');
+    });
+  }
+
+  function renderList(){
+    var rows=visible(),t=today();
+    $('count').textContent=rows.length;
+    $('ordLabel').textContent='Ordem: '+ORD[ord][1];
+    if(!rows.length){
+      $('list').innerHTML='<div class="empty">'+(state.clientes.length?'Nenhum cliente nesse filtro.':'Nenhum cliente ainda. Toque no + para cadastrar o primeiro.')+'</div>';
+    }else{
+      $('list').innerHTML=rows.map(function(r,i){
+        var c=r.c,s=r.s,open=openId===c.id,on=!!sel[c.id];
+        var h='<article class="row card2 '+s.k+'">'+
+          '<div class="c-top"><span class="c-num">#'+(i+1)+'</span><span class="cd c-badge">'+esc(s.t)+'</span>'+(c.cob===t?'<span class="tag c-cob">cobrado hoje</span>':'')+
+            '<button type="button" class="c-sel" data-sel="'+c.id+'" aria-pressed="'+on+'" aria-label="Selecionar '+esc(c.nome)+'">Selecionar<i>'+(on?I.check:'')+'</i></button></div>'+
+          '<div class="c-id"><span class="c-av" aria-hidden="true">'+esc((c.nome||'?').trim().charAt(0).toUpperCase())+'</span>'+
+            '<div class="c-who"><button type="button" class="c-name" data-tog="'+c.id+'" aria-expanded="'+open+'"><b class="nm">'+esc(c.nome)+'</b></button>'+
+            (c.user?'<div class="r-usr"><span class="ul">Usuário: </span><span class="un"><b>'+esc(c.user)+'</b><button type="button" class="cpi" data-copyus="'+c.id+'" aria-label="Copiar usuário">'+I.copy+'</button></span></div>':'')+'</div>'+
+            '<button type="button" class="c-chev" data-tog="'+c.id+'" aria-expanded="'+open+'" aria-label="Detalhes de '+esc(c.nome)+'">'+I.chev+'</button></div>'+
+          '<div class="c-kv"><span>Valor</span><b>'+brlo(c.valor)+'</b></div>'+
+          '<div class="c-kv"><span>Serviço</span><b class="chip">'+esc(svcName(c))+'</b></div>'+
+          '<div class="c-kv"><span>Vencimento</span><b>'+fmtVenc(c)+'</b></div>'+
+          ((c.prazo||c.pend)?'<div class="c-kv"><span>Prazo</span><span class="c-pz">'+(c.prazo?'<span class="cd przo'+(c.prazo<t?' over':'')+'">'+br(c.prazo)+'</span>':'')+'<button type="button" class="baixa" data-baixa="'+c.id+'" aria-label="Dar baixa">'+I.check+'Baixar</button></span></div>':'')+
+          '<div class="c-acts">'+
+            '<a class="abtn msg" target="_blank" rel="noopener" data-wa="'+c.id+'" href="'+waLink(c)+'">'+I.msg+'Cobrar</a>'+
+            '<button type="button" class="abtn" data-pay="'+c.id+'">'+I.renew+'Renovar</button>'+
+            '<button type="button" class="abtn" data-copy="'+c.id+'">'+I.copy+'Copiar</button>'+
+            '<button type="button" class="abtn" data-edit="'+c.id+'">'+I.edit+'Editar</button>'+
+          '</div>';
+        if(open){
+          h+='<div class="xp"><dl class="kv"><div><dt>Situação</dt><dd>'+esc(s.t)+'</dd></div><div><dt>Dias restantes</dt><dd>'+(s.d<0?'−'+(-s.d)+' (vencido)':s.d)+'</dd></div><div><dt>Senha</dt><dd>'+(c.senha?'<button type="button" class="cpi" data-copysn="'+c.id+'" aria-label="Copiar senha">'+I.copy+'</button>'+esc(c.senha):'—')+'</dd></div><div><dt>WhatsApp</dt><dd>'+esc(c.tel||'—')+'</dd></div><div><dt>E-mail</dt><dd>'+(c.email?'<button type="button" class="cpi" data-copyem="'+c.id+'" aria-label="Copiar e-mail">'+I.copy+'</button>'+esc(c.email):'—')+'</dd></div></dl></div>';
+        }
+        return h+'</article>';
+      }).join('');
+    }
+    $('exnote').hidden=!state.clientes.some(function(c){return c.ex});
+    renderBulk();
+  }
+
+  function selIds(){return Object.keys(sel).filter(function(id){return sel[id]&&find(id)})}
+  function renderBulk(){
+    var ids=selIds();
+    $('bulk').hidden=!ids.length;
+    $('bulkN').textContent=ids.length+(ids.length===1?' selecionado':' selecionados');
+    delPend=false;$('bulkDel').innerHTML=I.trash;
+  }
+
+  function fillSvcSelect(cur){
+    var h='<option value="">Sem serviço (valor avulso)</option>';
+    state.servicos.forEach(function(s){h+='<option value="'+s.id+'"'+(s.id===cur?' selected':'')+'>'+esc(s.nome)+' · '+brlo(s.valor)+'</option>'});
+    $('f-servico').innerHTML=h;
+  }
+  function renderSvc(){
+    if(!state.servicos.length){$('svcList').innerHTML='<p class="note" style="margin:0">Nenhum serviço cadastrado. Adicione abaixo os planos que você vende.</p>';return}
+    $('svcList').innerHTML=state.servicos.map(function(s){
+      var n=state.clientes.filter(function(c){return c.sid===s.id}).length;
+      return '<div class="svc'+(svcEdit===s.id?' editing':'')+'"><div><b>'+esc(s.nome)+'</b><span class="note">'+brlo(s.valor)+' · '+PER[s.meses]+' · '+n+(n===1?' cliente':' clientes')+'</span></div><span class="svb"><button type="button" class="btn" data-editsvc="'+s.id+'">Editar</button><button type="button" class="btn danger" data-delsvc="'+s.id+'">Remover</button></span></div>';
+    }).join('');
+  }
+  function renderFin(){
+    var now=new Date(),keys=[],lab={},sum={},i;
+    for(i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),k=iso(d).slice(0,7);keys.push(k);lab[k]=d.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace('.','');sum[k]=0}
+    state.pagamentos.forEach(function(p){var k=p.data.slice(0,7);if(k in sum)sum[k]+=p.valor});
+    var max=Math.max.apply(null,keys.map(function(k){return sum[k]}).concat([1]));
+    var base=0;state.clientes.forEach(function(c){if(c.ativo!==false)base+=c.valor});
+    var cur=keys[keys.length-1],by={};
+    state.pagamentos.forEach(function(p){if(p.data.slice(0,7)!==cur)return;var c=find(p.cid);var n=c?svcName(c):'Outros';by[n]=(by[n]||0)+p.valor});
+    var h='<div class="tile"><span class="l">Base mensal dos ativos</span><span class="v">'+brl(base)+'</span></div><h3 class="hl" style="margin-top:6px">Recebido por mês</h3>';
+    h+=keys.map(function(k){return '<div class="frow"><span>'+esc(lab[k])+'</span><span class="fbar"><i style="width:'+Math.round(sum[k]/max*100)+'%"></i></span><b>'+brl(sum[k])+'</b></div>'}).join('');
+    var names=Object.keys(by);
+    h+='<h3 class="hl" style="margin-top:6px">Por serviço (este mês)</h3>'+(names.length?names.map(function(n){return '<div class="frow" style="grid-template-columns:1fr auto"><span>'+esc(n)+'</span><b>'+brl(by[n])+'</b></div>'}).join(''):'<p class="note" style="margin:0">Nenhum pagamento neste mês.</p>');
+    $('finBox').innerHTML=h;
+  }
+  function render(){renderHero();renderRibbon();renderTabs();renderList();renderSvc();renderFin()}
+
+  function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},2600)}
+
+  /* Fila de cobranca */
+  function openQueue(){
+    qPrazo=false;qIds=queueList().map(function(c){return c.id});qi=0;qStats={cob:0,pagos:0,pul:0};
+    if(!qIds.length){toast('Nada vencendo hoje ou amanhã');return}
+    drawer(false);$('queue').hidden=false;renderQueue();
+  }
+  function closeQueue(){$('queue').hidden=true;render()}
+  function qNext(){qi++;renderQueue()}
+  var qPrazo=false;
+  function renderQueue(){
+    var el=$('qbody'),total=qIds.length,c=null;
+    while(qi<total&&!(c=find(qIds[qi])))qi++;
+    var head='<div class="q-top"><b>Fila de cobrança</b><button class="ib" data-q="close" aria-label="Fechar">'+I.close+'</button></div>';
+    if(qi>=total){
+      el.innerHTML=head+'<div class="q-prog"><i style="width:100%"></i></div><div class="q-done"><h2>Fila concluída</h2><p class="q-sub">'+qStats.cob+' cobrados · '+qStats.pagos+' pagos · '+qStats.pul+' pulados</p><button class="btn" data-q="close" style="background:var(--hero-btn);color:var(--hero-btn-fg);border:0;min-height:48px;padding-inline:28px">Voltar ao painel</button></div>';
+      return;
+    }
+    var s=status(c);
+    el.innerHTML=head+
+      '<div><div class="q-prog"><i style="width:'+Math.round(qi/total*100)+'%"></i></div><p class="q-sub" style="margin:8px 0 0;font-size:.85rem">Cliente '+(qi+1)+' de '+total+'</p></div>'+
+      '<div class="q-card"><div class="q-av">'+esc((c.nome||'?').trim().charAt(0).toUpperCase())+'</div><div class="q-name">'+esc(c.nome)+'</div>'+
+        '<div class="q-sub">'+esc(svcName(c))+(c.user?' · '+esc(c.user):'')+'</div>'+
+        '<div class="q-amt">'+brlo(c.valor)+'</div>'+
+        '<div><span class="q-st'+(s.k==='late'?'':' warn')+'">'+esc(s.t)+'</span></div>'+
+        '<div class="q-sub" style="margin-top:6px">Vence em '+fmtVenc(c)+(c.cob===today()?' · já cobrado hoje':'')+'</div>'+(c.pend?'<div class="q-sub" style="margin-top:4px;font-weight:800">Renovado · pagamento pendente</div>':'')+(c.prazo?'<div class="q-sub" style="margin-top:4px;font-weight:800">Prazo combinado: '+br(c.prazo)+(c.prazo<today()?' (passou)':'')+'</div>':'')+'</div>'+
+      '<a class="q-main" target="_blank" rel="noopener" data-q="wa" href="'+waLink(c)+'">'+I.msg+(c.cob===today()?'Cobrar novamente':'Cobrar no WhatsApp')+'</a>'+
+      (qPrazo?'<div class="q-prazo"><label for="q-pz" style="font-weight:700;font-size:.85rem">Cliente vai pagar até</label><input id="q-pz" type="date" min="'+today()+'" value="'+(c.prazo||addDays(today(),3))+'"><div class="prow"><button class="btn" data-q="pz-save">Salvar prazo</button><button class="btn" data-q="pz-cancel">'+(c.prazo?'Cancelar':'Voltar')+'</button></div>'+(c.prazo?'<button class="btn" data-q="pz-clear">Remover prazo</button>':'')+'</div>':'<button class="btn" data-q="pz" style="background:transparent;color:var(--hero-fg);border-color:var(--hero-line);min-height:48px">'+(c.prazo?'Alterar prazo':'Dar prazo ao cliente')+'</button>')+
+      '<div class="q-row"><button class="btn" data-q="paid">'+I.check+'Já pagou · dar baixa</button><button class="btn" data-q="skip">Pular</button></div>';
+  }
+  $('queue').addEventListener('click',function(e){
+    var b=e.target.closest('[data-q]');if(!b)return;
+    var a=b.dataset.q,c=find(qIds[qi]);
+    if(a==='close'){closeQueue();return}
+    if(!c)return;
+    if(a==='wa'){b.href=waLink(c);c.cob=today();save();qStats.cob++;setTimeout(qNext,450)}
+    else if(a==='paid'){if(c.pend||c.prazo){baixa(c);qPrazo=false;qStats.pagos++;toast('Baixa registrada');qNext()}else openRenew(c.id,true)}
+    else if(a==='skip'){qPrazo=false;qStats.pul++;qNext()}
+    else if(a==='pz'){qPrazo=true;renderQueue()}
+    else if(a==='pz-cancel'){qPrazo=false;renderQueue()}
+    else if(a==='pz-clear'){delete c.prazo;save();qPrazo=false;renderQueue();toast('Prazo removido')}
+    else if(a==='pz-save'){var v=$('q-pz').value;if(!v){toast('Escolha a data do prazo');return}c.prazo=v;save();qPrazo=false;renderQueue();toast('Prazo até '+br(v))}
+  });
+
+  /* Cadastro */
+  function openModal(id){
+    editId=id||null; delArmed=false;
+    var c=id?find(id):null;
+    $('mtitle').textContent=c?'Editar cliente':'Novo cliente';
+    $('f-nome').value=c?c.nome:''; $('f-user').value=c?(c.user||''):''; $('f-tel').value=c?c.tel:'';
+    $('f-plano').value=c?(c.plano||''):'Mensal';
+    $('f-valor').value=c?String(c.valor).replace('.',','):''; $('f-venc').value=c?c.venc:addDays(today(),30);
+    $('f-hora').value=c?(c.hora||''):''; $('f-email').value=c?(c.email||''):'';$('f-senha').value=c?(c.senha||''):'';$('f-prazo').value=c?(c.prazo||''):''; $('f-ativo').checked=c?c.ativo!==false:true;
+    fillSvcSelect(c?c.sid:''); $('del').hidden=!c; $('del').textContent='Excluir';
+    $('modal').hidden=false; $('f-nome').focus();
+  }
+  function closeModal(){$('modal').hidden=true}
+  function showSec(n){
+    if(!canAdmin()&&(n==='adm'||n==='plan'||n==='backup'||n==='mass'||n==='svc')){toast('Somente o administrador');return}
+    if(n==='queue'){openQueue();return}
+    $('menuView').hidden=true;$('secView').hidden=false;
+    Array.prototype.forEach.call(document.querySelectorAll('.sec'),function(s){s.hidden=s.dataset.sec!==n});
+    if(n==='mass')renderMass();
+    if(n==='seg')renderSeg();
+    if(n==='adm')renderAdm();
+    if(n==='plan')renderPlans();
+    if(n==='rel'){if(!$('rel-m').value)$('rel-m').value=today().slice(0,7);if(!$('rel-y').value)$('rel-y').value=today().slice(0,4)}
+    $('panel').scrollTop=0;
+  }
+  function hideSec(){$('menuView').hidden=false;$('secView').hidden=true;$('panel').scrollTop=0}
+  function drawer(open){if(open)hideSec();$('drawer').hidden=!open}
+  function renderMass(){
+    var h='';state.servicos.forEach(function(s){h+='<option value="'+s.id+'">'+esc(s.nome)+' · '+brlo(s.valor)+'</option>'});
+    $('mass-svc').innerHTML=h||'<option value="">Cadastre um serviço primeiro</option>';
+    var n=selIds().length;
+    $('massInfo').textContent=n?('Clientes selecionados: '+n+'.'):'Toque na inicial de um cliente na lista para selecioná-lo, volte aqui e escolha o novo serviço.';
+  }
+
+  /* Eventos: cabecalho */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(el){el.innerHTML=I[el.dataset.i]});
+  $('f-cpem').addEventListener('click',function(){var v=$('f-email').value.trim();if(!v){toast('Digite um e-mail primeiro');return}copyText(v,'E-mail copiado')});
+  $('b-menu').innerHTML=I.menu; $('add').innerHTML=I.plus; $('b-sort').innerHTML=I.sort;
+  $('i-search').innerHTML=I.search; $('i-users').innerHTML=I.users; $('b-close').innerHTML=I.close;
+  $('upd').textContent='Atualizado '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+  $('b-prof').innerHTML=I.user;
+  function pmenu(open){var m=$('pmenu');if(open){
+    m.innerHTML='<div class="pu"><small>Conectado como</small><b>'+esc(SEC.on?SEC.user:'Sem login')+'</b>'+(SEC.on?'<small>'+(SEC.role==='admin'?'Administrador':'Atendente')+'</small>':'')+'</div>'+
+      '<button type="button" data-p="pw"><span class="ico">'+I.lock+'</span>Trocar senha</button>'+
+      (SEC.on?'<button type="button" class="out" data-p="out"><span class="ico">'+I.out+'</span>Sair</button>':'');
+    m.hidden=false}else m.hidden=true}
+  $('b-prof').onclick=function(e){e.stopPropagation();pmenu($('pmenu').hidden)};
+  $('pmenu').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;pmenu(false);
+    if(b.dataset.p==='out')lockNow();else{drawer(true);showSec('seg')}});
+  document.addEventListener('click',function(e){if(!$('pmenu').hidden&&!e.target.closest('#pmenu'))pmenu(false)});
+  $('b-color').innerHTML=I.palette;
+  $('b-color').onclick=function(){drawer(true);showSec('color')};
+  $('b-menu').onclick=function(){drawer(true)};
+  $('b-close').onclick=function(){drawer(false)};
+  $('drawer').addEventListener('click',function(e){if(e.target===$('drawer'))drawer(false)});
+  $('menuView').addEventListener('click',function(e){var b=e.target.closest('[data-open]');if(b)showSec(b.dataset.open)});
+  $('secBack').onclick=hideSec;
+  $('b-sort').onclick=function(){ord=(ord+1)%ORD.length;renderList();toast('Ordem: '+ORD[ord][1])};
+  $('add').onclick=function(){openModal()};
+  $('hero').addEventListener('click',function(e){
+    if(e.target.closest('#qStart')){openQueue();return}
+    var b=e.target.closest('[data-r]');if(!b)return;
+    var v=b.dataset.r;filtro=(filtro===v)?'todos':v;renderHero();renderRibbon();renderTabs();renderList();
+  });
+  $('ribbon').addEventListener('click',function(e){
+    var b=e.target.closest('[data-r]');if(!b)return;
+    var v=b.dataset.r;filtro=(filtro===v)?'todos':v;renderHero();renderRibbon();renderTabs();renderList();
+  });
+  $('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;renderRibbon();renderTabs();renderList()}});
+  $('q').addEventListener('input',function(){busca=this.value;renderList()});
+
+  /* Nome sempre em uma linha: reduz a fonte até caber */
+  var fitQ=0;
+  function fitNames(){
+    fitQ=0;var els=$('list').querySelectorAll('.nm');
+    for(var i=0;i<els.length;i++){
+      var el=els[i],rm=el.closest('.r-main');el.style.fontSize='';el.style.whiteSpace='nowrap';if(rm)rm.classList.remove('wide');
+      if(!el.clientWidth)continue;
+      var fs=19.5;
+      while(el.scrollWidth>el.clientWidth+0.5&&fs>14){fs-=0.5;el.style.fontSize=fs+'px'}
+      while(el.scrollWidth>el.clientWidth+0.5&&fs>12){fs-=0.5;el.style.fontSize=fs+'px'}
+      if(el.scrollWidth>el.clientWidth+0.5)el.style.whiteSpace='normal';
+    }
+  }
+  function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(fitNames)}
+  try{new MutationObserver(fitSoon).observe($('list'),{childList:true})}catch(e){}
+  window.addEventListener('resize',fitSoon);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
+  /* Lista */
+  $('list').addEventListener('click',function(e){
+    var s=e.target.closest('[data-sel]'),tg=e.target.closest('[data-tog]'),p=e.target.closest('[data-pay]'),
+        ed=e.target.closest('[data-edit]'),cp=e.target.closest('[data-copy]'),wa=e.target.closest('[data-wa]'),cem=e.target.closest('[data-copyem]'),csn=e.target.closest('[data-copysn]'),cus=e.target.closest('[data-copyus]'),bx=e.target.closest('[data-baixa]');
+    if(s){sel[s.dataset.sel]=!sel[s.dataset.sel];renderList();return}
+    if(tg){openId=(openId===tg.dataset.tog)?null:tg.dataset.tog;renderList();return}
+    if(p){openRenew(p.dataset.pay);return}
+    if(bx){baixa(find(bx.dataset.baixa));render();toast('Baixa registrada');return}
+    if(cus){copyText(find(cus.dataset.copyus).user,'Usuário copiado');return}
+    if(csn){copyText(find(csn.dataset.copysn).senha,'Senha copiada');return}
+    if(cem){copyText(find(cem.dataset.copyem).email,'E-mail copiado');return}
+    if(cp){copyText(info(find(cp.dataset.copy)));return}
+    if(ed){openModal(ed.dataset.edit);return}
+    if(wa){var w=find(wa.dataset.wa);wa.href=waLink(w);w.cob=today();save();setTimeout(renderList,400)}
+  });
+  $('selAll').onclick=function(){
+    var rows=visible(),all=rows.length&&rows.every(function(r){return sel[r.c.id]});
+    rows.forEach(function(r){sel[r.c.id]=!all});renderList();
+  };
+  $('bulkClear').onclick=function(){sel={};renderList()};
+  $('bulkRenew').onclick=function(){
+    var n=0;selIds().forEach(function(id){renew(find(id));n++});
+    sel={};save();render();toast(n+(n===1?' cliente renovado':' clientes renovados'));
+  };
+  $('bulkDel').onclick=function(){
+    var ids=selIds();if(!ids.length||!canAdmin())return;
+    if(!delPend){delPend=true;$('bulkDel').innerHTML=I.trash+'Confirmar ('+ids.length+')';return}
+    logAct('Excluiu '+ids.length+' cliente(s)');
+    state.clientes=state.clientes.filter(function(c){return ids.indexOf(c.id)<0});
+    sel={};delPend=false;save();render();toast(ids.length+(ids.length===1?' cliente excluído':' clientes excluídos'));
+  };
+
+  /* Formulario */
+  $('cancel').onclick=closeModal;
+  $('modal').addEventListener('click',function(e){if(e.target===$('modal'))closeModal()});
+  $('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var d={nome:$('f-nome').value.trim(),user:$('f-user').value.trim(),tel:$('f-tel').value.trim(),plano:$('f-plano').value.trim(),valor:num($('f-valor').value),venc:$('f-venc').value,hora:$('f-hora').value,email:$('f-email').value.trim(),senha:$('f-senha').value.trim(),prazo:$('f-prazo').value,sid:$('f-servico').value,ativo:$('f-ativo').checked};
+    if(!d.nome||!d.venc)return;
+    if(editId){var c=find(editId);for(var k in d)c[k]=d[k];delete c.ex;logAct('Editou '+d.nome)}
+    else{
+      if(clientsFull()){toast('Limite de clientes atingido ('+state.admin.maxClients+'). Peça ao administrador para aumentar.');return}
+      d.id=uid();state.clientes.push(d);logAct('Novo cliente '+d.nome)}
+    save();closeModal();render();toast('Cliente salvo');
+  });
+  $('del').onclick=function(){
+    if(!delArmed){delArmed=true;$('del').textContent='Confirmar exclusão';return}
+    if(!canAdmin()){toast('Somente o administrador exclui clientes');return}
+    var dc=find(editId);if(dc)logAct('Excluiu '+dc.nome);
+    state.clientes=state.clientes.filter(function(c){return c.id!==editId});
+    delete sel[editId];save();closeModal();render();toast('Cliente excluído');
+  };
+
+  /* Servicos */
+  $('f-servico').addEventListener('change',function(){
+    var s=state.servicos.filter(function(x){return x.id===$('f-servico').value})[0];
+    if(s){$('f-plano').value=s.nome;$('f-valor').value=String(s.valor).replace('.',',')}
+  });
+  $('s-add').onclick=function(){
+    var nome=$('s-nome').value.trim(),valor=num($('s-valor').value);
+    if(!nome){toast('Informe o nome do serviço');return}
+    if(svcEdit){
+      var sv=state.servicos.filter(function(x){return x.id===svcEdit})[0];
+      if(sv){sv.nome=nome;sv.valor=valor;sv.meses=+$('s-meses').value;state.clientes.forEach(function(c){if(c.sid===sv.id)c.plano=nome})}
+      svcEditEnd();save();render();toast('Serviço atualizado');return;
+    }
+    state.servicos.push({id:uid(),nome:nome,valor:valor,meses:+$('s-meses').value});
+    $('s-nome').value='';$('s-valor').value='';
+    save();render();toast('Serviço adicionado');
+  };
+  var svcEdit=null;
+  function svcEditEnd(){svcEdit=null;$('s-nome').value='';$('s-valor').value='';$('s-meses').value='1';$('s-add').textContent='Adicionar serviço';$('s-cancel').hidden=true}
+  $('s-cancel').onclick=function(){svcEditEnd();renderSvc()};
+  $('svcList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-editsvc]');if(!b)return;
+    var sv=state.servicos.filter(function(x){return x.id===b.dataset.editsvc})[0];if(!sv)return;
+    svcEdit=sv.id;$('s-nome').value=sv.nome;$('s-valor').value=String(sv.valor).replace('.',',');$('s-meses').value=String(sv.meses);
+    $('s-add').textContent='Salvar alterações';$('s-cancel').hidden=false;renderSvc();$('s-nome').focus();
+  });
+  $('svcList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-delsvc]');if(!b)return;
+    state.servicos=state.servicos.filter(function(s){return s.id!==b.dataset.delsvc});
+    state.clientes.forEach(function(c){if(c.sid===b.dataset.delsvc)c.sid=''});
+    if(svcEdit===b.dataset.delsvc)svcEditEnd();
+    save();render();toast('Serviço removido. Os clientes continuam cadastrados');
+  });
+  $('mass-go').onclick=function(){
+    var ids=selIds(),s=state.servicos.filter(function(x){return x.id===$('mass-svc').value})[0];
+    if(!ids.length){toast('Selecione clientes na lista primeiro');return}
+    if(!s){toast('Escolha um serviço');return}
+    ids.forEach(function(id){var c=find(id);c.sid=s.id;c.plano=s.nome;if($('mass-val').checked)c.valor=s.valor});
+    sel={};save();render();renderMass();toast(ids.length+(ids.length===1?' cliente alterado':' clientes alterados'));
+  };
+
+  /* Mensagens, backup e importacao */
+  $('tpl').addEventListener('input',function(){state.tpl=this.value||DEFAULT_TPL;save();renderList()});
+  $('tplLate').addEventListener('input',function(){state.tplLate=this.value||DEFAULT_LATE;save();renderList()});
+  $('resetTpl').onclick=function(){state.tpl=DEFAULT_TPL;state.tplLate=DEFAULT_LATE;$('tpl').value=DEFAULT_TPL;$('tplLate').value=DEFAULT_LATE;save();renderList();toast('Mensagens restauradas')};
+  function toCsv(){
+    var q=function(v){v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    return ['nome;telefone;plano;valor;vencimento;usuario;hora;email'].concat(state.clientes.map(function(c){
+      return [c.nome,c.tel,svcName(c),String(c.valor).replace('.',','),br(c.venc),c.user||'',c.hora||'',c.email||''].map(q).join(';')})).join('\n');
+  }
+  $('exp').onclick=function(){$('csv').value=toCsv();toast('Backup gerado abaixo')};
+  $('copy').onclick=function(){
+    var t=$('csv').value||toCsv(); $('csv').value=t;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Copiado')},function(){$('csv').select();toast('Selecionado. Use Ctrl+C')})}
+    else{$('csv').select();toast('Selecionado. Use Ctrl+C')}
+  };
+  function parseLine(l,sep){
+    var out=[],cur='',inq=false;
+    for(var i=0;i<l.length;i++){var ch=l[i];
+      if(inq){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')inq=false;else cur+=ch}
+      else if(ch==='"')inq=true; else if(ch===sep){out.push(cur);cur=''} else cur+=ch}
+    out.push(cur);return out;
+  }
+  function parseDate(s){
+    s=s.trim(); var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}:\d{2}))?$/);
+    if(m)return {d:m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2),h:m[4]?('0'+m[4]).slice(-5):''};
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s))return {d:s,h:''}; return null;
+  }
+  function importCsv(text){
+    var lines=text.split(/\r?\n/).filter(function(l){return l.trim()});
+    if(!lines.length){toast('Nada para importar');return}
+    var sep=lines[0].indexOf(';')>-1?';':(lines[0].indexOf('\t')>-1?'\t':',');
+    var n=0,bad=0;
+    lines.forEach(function(l,i){
+      var c=parseLine(l,sep);
+      if(i===0&&/nome/i.test(c[0]))return;
+      var v=parseDate(c[4]||'');
+      if(!c[0]||!v){bad++;return}
+      if(clientsFull()){bad++;return}
+      state.clientes.push({id:uid(),nome:c[0].trim(),tel:(c[1]||'').trim(),plano:(c[2]||'').trim(),valor:num(c[3]||0),venc:v.d,hora:(c[6]||'').trim()||v.h,user:(c[5]||'').trim(),email:(c[7]||'').trim()});n++;
+    });
+    if(n)logAct('Importou '+n+' cliente(s)');
+    save();render();toast(n+' importados'+(bad?', '+bad+' linhas ignoradas (inválidas ou acima do limite)':''));
+  }
+  $('imp').onclick=function(){importCsv($('csv').value)};
+  $('file').addEventListener('change',function(){
+    var f=this.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){$('csv').value=String(r.result);toast('Arquivo lido. Toque em Importar clientes')};r.readAsText(f);
+  });
+  $('clr').onclick=function(){
+    state.clientes=state.clientes.filter(function(c){return !c.ex});
+    state.pagamentos=state.pagamentos.filter(function(p){return !p.ex});
+    state.servicos=state.servicos.filter(function(s){return !s.ex});
+    state.clientes.forEach(function(c){if(c.sid&&!svcOf(c))c.sid=''});
+    sel={};save();render();toast('Exemplos removidos');
+  };
+
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(!$('renew').hidden)$('renew').hidden=true;else if(!$('queue').hidden)closeQueue();else if(!$('modal').hidden)closeModal();else if(!$('drawer').hidden)drawer(false);
+  });
+
+  /* Administracao local: funcoes, limites e registro */
+  var PLANOS=[{q:100,p:12.99},{q:250,p:18.99},{q:500,p:25.99},{q:1000,p:35.99},{q:2500,p:44.99},{q:5000,p:50.99}];
+  function planFor(q){for(var i=0;i<PLANOS.length;i++)if(PLANOS[i].q===q)return String(q);return 'custom'}
+  function ensureAdm(){
+    if(!state.admin)state.admin={maxUsers:5,maxClients:500};
+    if(!(state.admin.maxUsers>0))state.admin.maxUsers=5;
+    if(!(state.admin.maxClients>0))state.admin.maxClients=500;
+    if(!state.admin.plano)state.admin.plano=planFor(state.admin.maxClients);
+    if(!state.log)state.log=[];
+  }
+  function canAdmin(){return !SEC.on||SEC.role==='admin'}
+  function logAct(t){ensureAdm();state.log.unshift({t:Date.now(),u:SEC.on?SEC.user:'local',a:t});if(state.log.length>300)state.log.length=300}
+  function clientsFull(){ensureAdm();return state.clientes.length>=state.admin.maxClients}
+  function applyRole(){
+    var adm=canAdmin();
+    [].forEach.call(document.querySelectorAll('.nav'),function(b){var o=b.dataset.open;b.hidden=!adm&&(o==='adm'||o==='plan'||o==='backup'||o==='mass'||o==='svc')});
+    var bd=$('bulkDel');if(bd)bd.hidden=!adm;
+  }
+
+  /* Seguranca: usuario e senha, 2 etapas e codigos de recuperacao */
+  var SKEY='mensalis.sec', FKEY='mensalis.fail', ITER=200000, IDLE_MS=10*60*1000;
+  var HAS_CRYPTO=!!(window.crypto&&crypto.subtle);
+  var TE=new TextEncoder(), TD=new TextDecoder();
+  var SEC={on:false,header:null,dek:null,user:'',role:'admin',cur:null};
+  try{var rawH=localStorage.getItem(SKEY);if(rawH){SEC.header=JSON.parse(rawH);SEC.on=true;if(!SEC.header.users)SEC.header.users=[{id:'u1',user:SEC.header.user,role:'admin',blocked:0,pw:SEC.header.pw}];SEC.user=SEC.header.users[0].user}}catch(e){}
+  var lockMode='login', lockTmp=null, pend2fa=null, secBusy=false, secPend=false, idleT=null;
+
+  function b64e(u8){var s='',i;for(i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+  function b64d(t){var s=atob(t),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+  function rnd(n){return crypto.getRandomValues(new Uint8Array(n))}
+  async function kdf(pass,salt){
+    var k=await crypto.subtle.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:ITER,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function wrapKey(dek,kek){var raw=await crypto.subtle.exportKey('raw',dek),iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},kek,raw);return {iv:b64e(iv),ct:b64e(new Uint8Array(ct))}}
+  async function unwrapKey(w,kek){var raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(w.iv)},kek,b64d(w.ct));return crypto.subtle.importKey('raw',raw,'AES-GCM',true,['encrypt','decrypt'])}
+  async function encData(dek,obj){var iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},dek,TE.encode(JSON.stringify(obj)));return {iv:b64e(iv),ct:b64e(new Uint8Array(ct))}}
+  async function decData(dek,d){var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(d.iv)},dek,b64d(d.ct));return JSON.parse(TD.decode(pt))}
+
+  var CODE_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function newCode(){var b=rnd(12),s='',i;for(i=0;i<12;i++){s+=CODE_ALPHA[b[i]%32];if(i%4===3&&i<11)s+='-'}return s}
+  function normCode(c){return String(c).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+  async function makeRec(dek){
+    var codes=[],rec=[],i;
+    for(i=0;i<8;i++){var c=newCode(),salt=rnd(16),w=await wrapKey(dek,await kdf(normCode(c),salt));codes.push(c);rec.push({salt:b64e(salt),iv:w.iv,ct:w.ct,used:0})}
+    return {codes:codes,rec:rec};
+  }
+  function secPersist(){if(!SEC.dek)return;secPend=true;if(!secBusy)secRun()}
+  async function secRun(){
+    secBusy=true;
+    while(secPend){secPend=false;try{SEC.header.data=await encData(SEC.dek,state);localStorage.setItem(SKEY,JSON.stringify(SEC.header))}catch(e){}}
+    secBusy=false;
+  }
+  async function verifyPass(p){try{var w=SEC.cur.pw,k=await kdf(p,b64d(w.salt));await unwrapKey(w,k);return true}catch(e){return false}}
+  function normState(){
+    if(!state.clientes)state.clientes=[];if(!state.tpl)state.tpl=DEFAULT_TPL;if(!state.tplLate)state.tplLate=DEFAULT_LATE;
+    state.tpl=cleanTpl(state.tpl);state.tplLate=cleanTpl(state.tplLate);
+    if(!state.pagamentos)state.pagamentos=[];if(!state.servicos)state.servicos=[];
+    ensureAdm();
+  }
+
+  /* Limite de tentativas */
+  function failInfo(){try{return JSON.parse(localStorage.getItem(FKEY))||{n:0,until:0}}catch(e){return {n:0,until:0}}}
+  function failSet(o){try{localStorage.setItem(FKEY,JSON.stringify(o))}catch(e){}}
+  function waitLeft(){return Math.max(0,Math.ceil((failInfo().until-Date.now())/1000))}
+  function failAdd(){var f=failInfo();f.n++;if(f.n>=5)f.until=Date.now()+Math.min(300000,30000*(f.n-4));failSet(f)}
+  function failClear(){failSet({n:0,until:0})}
+
+  /* Verificacao em 2 etapas (TOTP, RFC 6238) */
+  var B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  function b32e(u8){var bits='',out='',i;for(i=0;i<u8.length;i++)bits+=('00000000'+u8[i].toString(2)).slice(-8);for(i=0;i+5<=bits.length;i+=5)out+=B32[parseInt(bits.substr(i,5),2)];return out}
+  function b32d(t){var bits='',i,out=[];t=String(t).replace(/=+$/,'').toUpperCase();for(i=0;i<t.length;i++)bits+=('00000'+B32.indexOf(t[i]).toString(2)).slice(-5);for(i=0;i+8<=bits.length;i+=8)out.push(parseInt(bits.substr(i,8),2));return new Uint8Array(out)}
+  async function hotp(secret,counter){
+    var key=await crypto.subtle.importKey('raw',b32d(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);
+    var buf=new ArrayBuffer(8),dv=new DataView(buf);dv.setUint32(0,Math.floor(counter/4294967296));dv.setUint32(4,counter>>>0);
+    var h=new Uint8Array(await crypto.subtle.sign('HMAC',key,buf)),o=h[19]&15;
+    var n=((h[o]&127)<<24)|(h[o+1]<<16)|(h[o+2]<<8)|h[o+3];
+    return ('000000'+(n%1000000)).slice(-6);
+  }
+  async function totpCheck(secret,code){
+    code=String(code).replace(/\D/g,'');if(code.length!==6)return false;
+    var c=Math.floor(Date.now()/30000),d;
+    for(d=-1;d<=1;d++){if(await hotp(secret,c+d)===code)return true}
+    return false;
+  }
+
+  /* Biometria (digital / reconhecimento facial) via WebAuthn + PRF */
+  var BIO_SALT=TE.encode('mensalis-bio-salt-v1');
+  function bioOk(){return !!(HAS_CRYPTO&&window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create)}
+  function bioAny(){return !!(SEC.header&&SEC.header.users.some(function(u){return u.bio}))}
+  async function bioKek(out){var k=await crypto.subtle.importKey('raw',out,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:TE.encode('mensalis-bio-v1')},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+  function prfOut(c){var x=c.getClientExtensionResults&&c.getClientExtensionResults();return x&&x.prf&&x.prf.results&&x.prf.results.first||null}
+  function bioErr(e){
+    var n=e&&e.name;
+    if(e&&e.message==='PRF')return 'Este aparelho ou navegador ainda não permite usar a biometria para destravar o app. Use a senha.';
+    if(n==='NotAllowedError'||n==='AbortError')return 'Biometria cancelada ou não permitida. Se estiver em uma visualização dentro de outra página, instale o app e tente de novo.';
+    if(n==='SecurityError')return 'A biometria só funciona no app instalado ou em um endereço seguro (https).';
+    if(n==='InvalidStateError')return 'Este aparelho já tem uma biometria registrada para o app. Remova e ative de novo.';
+    return 'Não foi possível usar a biometria neste aparelho.';
+  }
+  async function bioEnroll(){
+    var cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Nexo'},user:{id:rnd(16),name:SEC.cur.user,displayName:SEC.cur.user},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,
+      extensions:{prf:{eval:{first:BIO_SALT}}}}});
+    var out=prfOut(cred);
+    if(!out){
+      var a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:cred.rawId}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:BIO_SALT}}}}});
+      out=prfOut(a);
+    }
+    if(!out)throw new Error('PRF');
+    var w=await wrapKey(SEC.dek,await bioKek(out));
+    SEC.cur.bio={cid:b64e(new Uint8Array(cred.rawId)),iv:w.iv,ct:w.ct};
+    secPersist();
+  }
+  async function bioLogin(){
+    var us=SEC.header.users.filter(function(u){return u.bio});
+    if(!us.length){setMsg('Nenhuma biometria cadastrada. Entre com a senha e ative em Segurança.');return}
+    setMsg('');
+    try{
+      var a=await navigator.credentials.get({publicKey:{challenge:rnd(32),userVerification:'required',timeout:60000,
+        allowCredentials:us.map(function(u){return {type:'public-key',id:b64d(u.bio.cid)}}),extensions:{prf:{eval:{first:BIO_SALT}}}}});
+      var out=prfOut(a);if(!out)throw new Error('PRF');
+      var cid=b64e(new Uint8Array(a.rawId)),ent=us.filter(function(u){return u.bio.cid===cid})[0];
+      if(!ent){setMsg('Biometria não reconhecida.');return}
+      var dek=await unwrapKey(ent.bio,await bioKek(out)),data=await decData(dek,SEC.header.data);
+      if(ent.blocked){setMsg('Usuário bloqueado. Fale com o administrador.');return}
+      failClear();lockTmp={dek:dek,data:data,ent:ent};finishUnlock();
+    }catch(e){setMsg(bioErr(e))}
+  }
+
+  /* Tela de bloqueio */
+  function showLock(mode){lockMode=mode||'login';$('lock').hidden=false;renderLock()}
+  function setMsg(m){var e=$('lmsg');if(e)e.textContent=m||''}
+  function setBusy(b,txt){var btn=$('lbox').querySelector('button[type=submit]');if(!btn)return;if(b){btn.dataset.t=btn.textContent;btn.textContent=txt||'Verificando…'}else if(btn.dataset.t){btn.textContent=btn.dataset.t}btn.disabled=b}
+  function renderLock(msg){
+    var h='<div class="lbrand"><span class="avt">'+'<svg class="lgo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626"/><stop offset="1" stop-color="#000000"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#lg2)"/><path d="M256 70L418 163V349L256 442L94 349V163Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="14" stroke-linejoin="round"/><path d="M186 336V176L326 336V176" fill="none" stroke="#f7dc00" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>'+'</span><h1>Nexo</h1></div>';
+    if(lockMode==='login'){
+      h+='<label for="l-user">Usuário<input id="l-user" autocomplete="username" autocapitalize="none"></label>'+
+         '<label for="l-pass">Senha<input id="l-pass" type="password" autocomplete="current-password"></label>'+
+         '<button type="submit" class="btn primary lbtn">Entrar</button>'+
+         (bioOk()&&bioAny()?'<button type="button" class="btn lbtn bio" data-l="bio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11c0 3-.5 5.5-1.5 8"/><path d="M8.5 14c0 2-.3 3.6-.8 5"/><path d="M15.5 11.5c0 3.2-.5 5.6-1.3 7.5"/><path d="M5.5 11a6.5 6.5 0 0 1 13 0c0 1-.1 2-.2 3"/><path d="M9 6.5A4.5 4.5 0 0 1 16.5 10"/><path d="M5 17c.3-1 .5-2 .5-3"/></svg> Entrar com digital ou rosto</button>':'')+
+         '<button type="button" class="linkbtn" data-l="forgot">Esqueci a senha</button>'+
+         '<div class="lsep"><span>Ainda não tem conta?</span></div>'+
+         '<button type="button" class="btn lbtn" data-l="signup">Cadastre-se</button>';
+    }else if(lockMode==='register'){
+      h+='<p>Crie seu acesso para proteger os dados dos clientes. Seus dados ficam criptografados neste aparelho.</p>'+
+         '<label for="l-ruser">Usuário<input id="l-ruser" autocomplete="username" autocapitalize="none"></label>'+
+         '<label for="l-rpass">Senha (mín. 8 caracteres)<input id="l-rpass" type="password" autocomplete="new-password"></label>'+
+         '<label for="l-rpass2">Confirmar senha<input id="l-rpass2" type="password" autocomplete="new-password"></label>'+
+         (SEC.on?'<p class="lwarn"><b>Atenção:</b> já existe uma conta neste aparelho. Criar uma nova conta <b>apaga os clientes e dados atuais</b> daqui. Para manter seus dados, volte e entre com seu usuário.</p>'+
+           '<label class="chk" for="l-rok"><input id="l-rok" type="checkbox">Entendo que os dados atuais serão apagados</label>':'')+
+         '<button type="submit" class="btn primary lbtn">Criar conta e entrar</button>'+
+         (SEC.on?'<button type="button" class="linkbtn" data-l="back">Já tenho conta · Entrar</button>':'');
+    }else if(lockMode==='2fa'){
+      h+='<p>Digite o código de 6 dígitos que aparece no seu aplicativo autenticador.</p>'+
+         '<label for="l-code">Código<input id="l-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>'+
+         '<button type="submit" class="btn primary lbtn">Verificar</button>'+
+         '<button type="button" class="linkbtn" data-l="back">Voltar</button>';
+    }else{
+      h+='<p>Digite um dos códigos de recuperação que você guardou e escolha uma nova senha. Cada código funciona uma vez. Se você enviou os códigos para o seu WhatsApp, procure a conversa com o seu próprio número.</p>'+
+         '<label for="l-rec">Código de recuperação<input id="l-rec" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"></label>'+
+         '<label for="l-new">Nova senha (mín. 8 caracteres)<input id="l-new" type="password" autocomplete="new-password"></label>'+
+         '<label for="l-new2">Confirmar nova senha<input id="l-new2" type="password" autocomplete="new-password"></label>'+
+         '<button type="submit" class="btn primary lbtn">Redefinir senha</button>'+
+         '<button type="button" class="linkbtn" data-l="back">Voltar</button>';
+    }
+    h+='<p class="lmsg" id="lmsg" role="alert">'+esc(msg||'')+'</p>';
+    $('lbox').innerHTML=h;
+    var f=$('lbox').querySelector('input');if(f)setTimeout(function(){f.focus()},30);
+  }
+  $('lbox').addEventListener('click',function(e){
+    var b=e.target.closest('[data-l]');if(!b)return;
+    if(b.dataset.l==='bio'){bioLogin();return}
+    lockMode=b.dataset.l==='forgot'?'recover':(b.dataset.l==='signup'?'register':'login');lockTmp=null;renderLock();
+  });
+  $('lbox').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(lockMode==='login')doLogin();else if(lockMode==='2fa')doVerify();else if(lockMode==='register')doRegister();else doRecover();
+  });
+  async function doLogin(){
+    var w=waitLeft();if(w){setMsg('Muitas tentativas. Aguarde '+w+' s.');return}
+    var u=$('l-user').value.trim().toLowerCase(),p=$('l-pass').value;
+    if(!u||!p){setMsg('Digite o usuário e a senha.');return}
+    setBusy(true);
+    var dek=null,data=null,ok=false,ent=SEC.header.users.filter(function(x){return x.user.toLowerCase()===u})[0];
+    try{
+      if(ent){var kek=await kdf(p,b64d(ent.pw.salt));dek=await unwrapKey(ent.pw,kek);data=await decData(dek,SEC.header.data);ok=true}
+    }catch(e){ok=false}
+    setBusy(false);
+    if(!ok){failAdd();var w2=waitLeft();setMsg(w2?'Muitas tentativas. Aguarde '+w2+' s.':'Usuário ou senha incorretos.');return}
+    if(ent.blocked){setMsg('Usuário bloqueado. Fale com o administrador.');return}
+    failClear();lockTmp={dek:dek,data:data,ent:ent};
+    if(ent.role==='admin'&&data.sec2fa&&data.sec2fa.enabled){lockMode='2fa';renderLock();return}
+    finishUnlock();
+  }
+  async function createAccount(u,p){
+    var dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+    var salt=rnd(16),pw=await wrapKey(dek,await kdf(p,salt));pw.salt=b64e(salt);
+    var r=await makeRec(dek);
+    var owner={id:'u1',user:u,role:'admin',blocked:0,pw:pw};
+    ensureAdm();var header={v:2,user:u,users:[owner],rec:r.rec,data:await encData(dek,state)};
+    localStorage.setItem(SKEY,JSON.stringify(header));
+    localStorage.removeItem(KEY);
+    SEC.on=true;SEC.header=header;SEC.dek=dek;SEC.user=u;SEC.role='admin';SEC.cur=owner;resetIdle();
+    return r.codes;
+  }
+  async function doRegister(){
+    if(!HAS_CRYPTO){setMsg('Este navegador não permite criptografia. Use um navegador atualizado.');return}
+    var u=$('l-ruser').value.trim(),p=$('l-rpass').value,p2=$('l-rpass2').value;
+    if(u.length<3){setMsg('O usuário precisa ter pelo menos 3 caracteres.');return}
+    if(p.length<8){setMsg('A senha precisa ter pelo menos 8 caracteres.');return}
+    if(p!==p2){setMsg('As senhas não conferem.');return}
+    if(SEC.on){
+      if(!$('l-rok').checked){setMsg('Confirme que entende que os dados atuais serão apagados.');return}
+      try{localStorage.removeItem(SKEY);localStorage.removeItem(KEY);localStorage.removeItem(FKEY)}catch(e){}
+      SEC.on=false;SEC.header=null;SEC.dek=null;SEC.cur=null;lockTmp=null;
+      state={clientes:[],pagamentos:[],servicos:[],tpl:DEFAULT_TPL,tplLate:DEFAULT_LATE};
+    }
+    setBusy(true,'Criando…');
+    try{var codes=await createAccount(u,p)}catch(e){setBusy(false);setMsg('Não foi possível criar a conta. Tente de novo.');return}
+    $('lock').hidden=true;$('lbox').innerHTML='';boot();applyRole();logAct('Conta criada');save();showCodes(codes);
+  }
+  async function doVerify(){
+    var w=waitLeft();if(w){setMsg('Muitas tentativas. Aguarde '+w+' s.');return}
+    setBusy(true);
+    var ok=await totpCheck(lockTmp.data.sec2fa.secret,$('l-code').value);
+    setBusy(false);
+    if(!ok){failAdd();var w2=waitLeft();setMsg(w2?'Muitas tentativas. Aguarde '+w2+' s.':'Código incorreto ou vencido. Tente de novo.');return}
+    failClear();finishUnlock();
+  }
+  async function doRecover(){
+    var w=waitLeft();if(w){setMsg('Muitas tentativas. Aguarde '+w+' s.');return}
+    var code=normCode($('l-rec').value),n1=$('l-new').value,n2=$('l-new2').value;
+    if(code.length!==12){setMsg('Digite o código completo (12 letras e números).');return}
+    if(n1.length<8){setMsg('A nova senha precisa ter pelo menos 8 caracteres.');return}
+    if(n1!==n2){setMsg('As senhas não conferem.');return}
+    setBusy(true,'Verificando…');
+    var dek=null,idx=-1,i;
+    for(i=0;i<SEC.header.rec.length&&idx<0;i++){
+      var r=SEC.header.rec[i];if(r.used)continue;
+      try{dek=await unwrapKey(r,await kdf(code,b64d(r.salt)));idx=i}catch(e){}
+    }
+    if(idx<0){setBusy(false);failAdd();var w3=waitLeft();setMsg(w3?'Muitas tentativas. Aguarde '+w3+' s.':'Código inválido ou já usado.');return}
+    try{
+      var data=await decData(dek,SEC.header.data);
+      var salt=rnd(16),pw=await wrapKey(dek,await kdf(n1,salt));pw.salt=b64e(salt);
+      SEC.header.users[0].pw=pw;SEC.header.users[0].blocked=0;SEC.header.rec[idx].used=1;
+      failClear();lockTmp={dek:dek,data:data,ent:SEC.header.users[0]};finishUnlock();logAct('Senha redefinida por código de recuperação');save();
+      var left=SEC.header.rec.filter(function(r){return !r.used}).length;
+      toast('Senha redefinida. Restam '+left+' códigos de recuperação.');
+    }catch(e){setBusy(false);setMsg('Não foi possível redefinir a senha.')}
+  }
+  function finishUnlock(){
+    state=lockTmp.data;SEC.dek=lockTmp.dek;SEC.cur=lockTmp.ent;SEC.user=SEC.cur.user;SEC.role=SEC.cur.role;lockTmp=null;normState();
+    logAct('Entrou');secPersist();
+    $('lock').hidden=true;$('lbox').innerHTML='';boot();applyRole();resetIdle();
+  }
+  async function lockNow(){
+    if(!SEC.on)return;
+    if(SEC.dek){logAct('Saiu');secPersist()}
+    while(secBusy||secPend)await new Promise(function(r){setTimeout(r,50)});
+    clearTimeout(idleT);SEC.dek=null;SEC.cur=null;lockTmp=null;pend2fa=null;sel={};openId=null;
+    state={clientes:[],pagamentos:[],servicos:[],tpl:DEFAULT_TPL,tplLate:DEFAULT_LATE};
+    ['drawer','modal','queue','renew','codes','pix','pmenu','report'].forEach(function(id){$(id).hidden=true});
+    ['hero','ribbon','tabs','list','finBox','svcList','segBox','admBox','planBox','codesBody','pixBody','qbody','rbody','paper'].forEach(function(id){$(id).innerHTML=''});
+    $('csv').value='';$('tpl').value='';$('tplLate').value='';$('bulk').hidden=true;$('q').value='';busca='';filtro='todos';
+    showLock('login');
+  }
+  function resetIdle(){clearTimeout(idleT);if(SEC.on&&SEC.dek)idleT=setTimeout(lockNow,IDLE_MS)}
+  ['pointerdown','keydown','touchstart','scroll'].forEach(function(ev){document.addEventListener(ev,resetIdle,{passive:true,capture:true})});
+
+  /* Codigos de recuperacao */
+  function showCodes(codes){
+    $('codesBody').innerHTML='<h2>Códigos de recuperação</h2>'+
+      '<p class="note" style="margin:0">Guarde estes códigos em um lugar seguro, como um papel ou um gerenciador de senhas. Cada código funciona uma única vez para entrar se você esquecer a senha. Eles não serão mostrados de novo.</p>'+
+      '<div class="codegrid">'+codes.map(function(c){return '<code>'+c+'</code>'}).join('')+'</div>'+
+      '<div class="bar"><button class="btn" data-k="copy" type="button">Copiar todos</button></div>'+
+      '<label for="k-tel">Seu WhatsApp, para guardar os códigos<input id="k-tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" value="'+esc((state.admin&&state.admin.wa)||'')+'"></label>'+
+      '<a class="btn" id="k-wa" target="_blank" rel="noopener" href="#" data-k="wa">Enviar os códigos para o meu WhatsApp</a>'+
+      '<p class="note" style="margin:0">Abre uma conversa com o seu próprio número com os códigos prontos. Se esquecer a senha, é só abrir essa conversa. Guardar no WhatsApp é prático, mas quem pegar seu celular desbloqueado também os vê.</p>'+
+      '<label class="chk" for="k-ok"><input id="k-ok" type="checkbox">Guardei os códigos</label>'+
+      '<button class="btn primary" data-k="done" type="button" disabled>Concluir</button>';
+    $('codesBody').dataset.codes=codes.join('\n');$('codes').hidden=false;kwa();
+  }
+  function kwa(){
+    var a=$('k-wa'),t=$('k-tel');if(!a||!t)return;var d=t.value.replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;
+    var ok=d.length>=12;a.setAttribute('aria-disabled',ok?'false':'true');a.style.opacity=ok?'':'.5';
+    a.href=ok?'https://wa.me/'+d+'?text='+encodeURIComponent('Nexo · códigos de recuperação de senha\nGuarde esta mensagem. Cada código vale uma vez.\n\n'+$('codesBody').dataset.codes):'#';
+  }
+  $('codes').addEventListener('click',function(e){
+    var b=e.target.closest('[data-k]');if(!b)return;
+    if(b.dataset.k==='wa'){if(b.getAttribute('aria-disabled')==='true'){e.preventDefault();toast('Digite seu WhatsApp com DDD');return}ensureAdm();state.admin.wa=$('k-tel').value.trim();save();return}
+    if(b.dataset.k==='copy')copyText($('codesBody').dataset.codes,'Códigos copiados');
+    if(b.dataset.k==='done'&&!b.disabled){$('codes').hidden=true;$('codesBody').innerHTML='';delete $('codesBody').dataset.codes}
+  });
+  $('codes').addEventListener('input',function(e){if(e.target.id==='k-tel')kwa()});
+  $('codes').addEventListener('change',function(e){if(e.target.id==='k-ok'){var d=$('codesBody').querySelector('[data-k=done]');if(d)d.disabled=!e.target.checked}});
+
+  /* Tela de seguranca no menu */
+  function fmtKey(k){return k.replace(/(.{4})/g,'$1 ').trim()}
+  function gmsg(m){var e=$('gmsg');if(e)e.textContent=m||''}
+  function renderSeg(msg){
+    var h='';
+    if(!HAS_CRYPTO){$('segBox').innerHTML='<p class="note" style="margin:0">Este navegador não permite criptografia. Abra o app em um navegador atualizado para ativar a proteção.</p>';return}
+    if(!SEC.on){
+      h+='<p class="note" style="margin:0">Proteja o app com usuário e senha. Os dados dos clientes passam a ser criptografados neste aparelho. Ao ativar, você recebe códigos de recuperação para o caso de esquecer a senha.</p>'+
+        '<label for="g-user">Usuário<input id="g-user" autocomplete="username" autocapitalize="none" placeholder="ex.: alesilva"></label>'+
+        '<label for="g-pass">Senha (mín. 8 caracteres)<input id="g-pass" type="password" autocomplete="new-password"></label>'+
+        '<label for="g-pass2">Confirmar senha<input id="g-pass2" type="password" autocomplete="new-password"></label>'+
+        '<button class="btn primary" type="button" data-g="enable">Ativar proteção</button>';
+    }else{
+      var on2=!!(state.sec2fa&&state.sec2fa.enabled),left=SEC.header.rec.filter(function(r){return !r.used}).length;
+      h+='<div class="tile"><span class="l">Proteção ativa</span><span class="v" style="font-size:1.05rem">Usuário: '+esc(SEC.user)+' · '+(SEC.role==='admin'?'Administrador':'Atendente')+'</span></div>'+
+        '<button class="btn" type="button" data-g="lock">Bloquear agora</button>'+
+        '<p class="note" style="margin:0">O app bloqueia sozinho após 10 minutos sem uso.</p>'+
+        '<h3 class="hl" style="margin-top:8px">Digital ou reconhecimento facial</h3>'+
+        (!bioOk()?'<p class="note" style="margin:0">Este navegador não oferece biometria.</p>':
+          SEC.cur&&SEC.cur.bio?'<p class="note" style="margin:0">Ativada para o usuário <b>'+esc(SEC.user)+'</b>. Na tela de entrada, use o botão de digital ou rosto. A senha continua funcionando.</p><button class="btn danger" type="button" data-g="bio-off">Desativar digital ou rosto</button>':
+          '<p class="note" style="margin:0">Entre sem digitar a senha, usando a digital ou o rosto cadastrados no seu celular. A biometria fica no aparelho e não sai dele.</p><button class="btn" type="button" data-g="bio-on">Ativar digital ou rosto</button>')+
+        '<div class="adm-only"><h3 class="hl" style="margin-top:8px">Verificação em 2 etapas</h3>';
+      if(pend2fa){
+        h+='<p class="note" style="margin:0">No aplicativo autenticador (Google Authenticator, Authy, Microsoft Authenticator), adicione uma conta digitando esta chave e depois informe o código de 6 dígitos que ele mostrar.</p>'+
+          '<label for="g-key">Chave de configuração<input id="g-key" readonly value="'+fmtKey(pend2fa)+'"></label>'+
+          '<div class="bar"><button class="btn" type="button" data-g="copykey">Copiar chave</button></div>'+
+          '<label for="g-code">Código de 6 dígitos<input id="g-code" inputmode="numeric" maxlength="6" autocomplete="off"></label>'+
+          '<div class="bar"><button class="btn primary" type="button" data-g="2fa-confirm">Confirmar e ativar</button><button class="btn" type="button" data-g="2fa-cancel">Cancelar</button></div>';
+      }else if(on2){
+        h+='<p class="note" style="margin:0">Ativada. Ao entrar, o app pede o código do autenticador depois da senha.</p>'+
+          '<label for="g-code">Código atual, para desativar<input id="g-code" inputmode="numeric" maxlength="6" autocomplete="off"></label>'+
+          '<button class="btn danger" type="button" data-g="2fa-off">Desativar verificação em 2 etapas</button>';
+      }else{
+        h+='<p class="note" style="margin:0">Pede um código do celular além da senha.</p><button class="btn" type="button" data-g="2fa-start">Ativar verificação em 2 etapas</button>';
+      }
+      h+='</div>';
+      h+='<h3 class="hl" style="margin-top:8px">Trocar senha</h3>'+
+        '<label for="g-cur">Senha atual<input id="g-cur" type="password" autocomplete="current-password"></label>'+
+        '<label for="g-new">Nova senha (mín. 8 caracteres)<input id="g-new" type="password" autocomplete="new-password"></label>'+
+        '<label for="g-new2">Confirmar nova senha<input id="g-new2" type="password" autocomplete="new-password"></label>'+
+        '<button class="btn" type="button" data-g="chpw">Trocar senha</button>'+
+        '<div class="adm-only"><h3 class="hl" style="margin-top:8px">Códigos de recuperação</h3>'+
+        '<p class="note" style="margin:0">Restam '+left+' de 8 códigos válidos. Gerar novos códigos cancela os anteriores.</p>'+
+        '<label for="g-pw2">Senha atual<input id="g-pw2" type="password" autocomplete="current-password"></label>'+
+        '<button class="btn" type="button" data-g="newcodes">Gerar novos códigos</button>'+
+        '<h3 class="hl" style="margin-top:8px">Desativar proteção</h3>'+
+        '<label for="g-pw3">Senha atual<input id="g-pw3" type="password" autocomplete="current-password"></label>'+
+        '<button class="btn danger" type="button" data-g="off">Desativar proteção</button></div>';
+    }
+    h+='<p class="lmsg" id="gmsg" role="alert" style="margin:0">'+esc(msg||'')+'</p>';
+    $('segBox').innerHTML=h;
+    if(SEC.on&&SEC.role!=='admin'){[].forEach.call($('segBox').querySelectorAll('.adm-only'),function(n){n.remove()})}
+  }
+  $('segBox').addEventListener('click',async function(e){
+    var b=e.target.closest('[data-g]');if(!b||b.disabled)return;
+    var a=b.dataset.g;
+    if(a==='lock'){lockNow();return}
+    if(a==='copykey'){copyText(pend2fa,'Chave copiada');return}
+    if(a==='2fa-start'){pend2fa=b32e(rnd(20));renderSeg();return}
+    if(a==='2fa-cancel'){pend2fa=null;renderSeg();return}
+    if(a==='bio-on'){
+      b.disabled=true;
+      try{await bioEnroll();logAct('Biometria ativada');renderSeg('Digital ou reconhecimento facial ativado.');toast('Biometria ativada')}
+      catch(er){b.disabled=false;gmsg(bioErr(er))}
+      return;
+    }
+    if(a==='bio-off'){delete SEC.cur.bio;secPersist();logAct('Biometria desativada');renderSeg('Biometria desativada.');return}
+    var label=b.textContent;b.disabled=true;
+    try{
+      if(a==='enable'){
+        var u=$('g-user').value.trim(),p=$('g-pass').value,p2=$('g-pass2').value;
+        if(u.length<3){gmsg('O usuário precisa ter pelo menos 3 caracteres.');return}
+        if(p.length<8){gmsg('A senha precisa ter pelo menos 8 caracteres.');return}
+        if(p!==p2){gmsg('As senhas não conferem.');return}
+        b.textContent='Protegendo…';
+        var codes=await createAccount(u,p);
+        renderSeg();showCodes(codes);return;
+      }
+      if(a==='2fa-confirm'){
+        if(!(await totpCheck(pend2fa,$('g-code').value))){gmsg('Código incorreto. Confira o aplicativo e tente de novo.');return}
+        state.sec2fa={enabled:true,secret:pend2fa};pend2fa=null;save();renderSeg('Verificação em 2 etapas ativada.');toast('Verificação em 2 etapas ativada');return;
+      }
+      if(a==='2fa-off'){
+        if(!(await totpCheck(state.sec2fa.secret,$('g-code').value))){gmsg('Código incorreto.');return}
+        delete state.sec2fa;save();renderSeg('Verificação em 2 etapas desativada.');return;
+      }
+      if(a==='chpw'){
+        var cur=$('g-cur').value,n1=$('g-new').value,n2=$('g-new2').value;
+        if(n1.length<8){gmsg('A nova senha precisa ter pelo menos 8 caracteres.');return}
+        if(n1!==n2){gmsg('As senhas não conferem.');return}
+        b.textContent='Verificando…';
+        if(!(await verifyPass(cur))){gmsg('Senha atual incorreta.');return}
+        var s2=rnd(16),pw2=await wrapKey(SEC.dek,await kdf(n1,s2));pw2.salt=b64e(s2);
+        SEC.cur.pw=pw2;logAct('Trocou a própria senha');save();renderSeg('Senha alterada.');toast('Senha alterada');return;
+      }
+      if(a==='newcodes'){
+        b.textContent='Gerando…';
+        if(!(await verifyPass($('g-pw2').value))){gmsg('Senha atual incorreta.');return}
+        var rr=await makeRec(SEC.dek);SEC.header.rec=rr.rec;secPersist();renderSeg();showCodes(rr.codes);return;
+      }
+      if(a==='off'){
+        b.textContent='Verificando…';
+        if(!(await verifyPass($('g-pw3').value))){gmsg('Senha atual incorreta.');return}
+        while(secBusy||secPend)await new Promise(function(r){setTimeout(r,50)});
+        delete state.sec2fa;
+        localStorage.setItem(KEY,JSON.stringify(state));
+        localStorage.removeItem(SKEY);
+        SEC.on=false;SEC.dek=null;SEC.header=null;SEC.user='';SEC.cur=null;SEC.role='admin';clearTimeout(idleT);pend2fa=null;
+        renderSeg('Proteção desativada.');toast('Proteção desativada');return;
+      }
+    }catch(err){gmsg('Algo deu errado. Tente de novo.')}
+    finally{if(b.isConnected){b.disabled=false;b.textContent=label}}
+  });
+
+  /* Planos */
+  function brlp(v){return 'R$ '+v.toFixed(2).replace('.',',')}
+  function dbr(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+  /* Pix (BR Code estático, chave CNPJ) */
+  var PIX_KEY='53158559000100',PIX_NOME='NEXO',PIX_CIDADE='SAO PAULO';
+  function tlv(id,v){var l=String(v.length);return id+(l.length<2?'0':'')+l+v}
+  function crc16(str){var c=0xFFFF;for(var i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}var h=c.toString(16).toUpperCase();while(h.length<4)h='0'+h;return h}
+  function pixPayload(valor,txid){
+    var b=tlv('00','01')+tlv('01','11')+tlv('26',tlv('00','br.gov.bcb.pix')+tlv('01',PIX_KEY))+tlv('52','0000')+tlv('53','986')+tlv('54',valor.toFixed(2))+tlv('58','BR')+tlv('59',PIX_NOME)+tlv('60',PIX_CIDADE)+tlv('62',tlv('05',txid))+'6304';
+    return b+crc16(b);
+  }
+  function qrSvg(text){
+    var q=new QRCodeLib(-1,0);q.addData(text);q.make();var n=q.getModuleCount(),m=4,d='';
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+    var t=n+m*2;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+t+' '+t+'" shape-rendering="crispEdges" role="img" aria-label="QR Code do Pix"><rect width="'+t+'" height="'+t+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+  }
+  var TRI_DESC=0,planCiclo=null; /* TRI_DESC: desconto do trimestral em % (0 = sem desconto) */
+  function precoCiclo(pl,c){return c==='trimestral'?Math.round(pl.p*3*(1-TRI_DESC/100)*100)/100:pl.p}
+  var pixCur=null;
+  function openPix(q,kind,ciclo){
+    var pl=null;PLANOS.forEach(function(x){if(x.q===q)pl=x});if(!pl)return;
+    var d=new Date(),z=function(n){return (n<10?'0':'')+n};
+    var txid='NEXO'+q+'T'+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes());
+    ciclo=ciclo==='trimestral'?'trimestral':'mensal';var val=precoCiclo(pl,ciclo);txid=txid.replace('T'+txid.slice(-10),(ciclo==='trimestral'?'Q':'M')+'T'+txid.slice(-10));var code=pixPayload(val,txid);pixCur={q:q,p:val,kind:kind,ciclo:ciclo,code:code};
+    var tit=kind==='renovar'?'Renovar plano':(q===(state.admin.maxClients||0)?'Alterar ciclo do plano':(q>(state.admin.maxClients||0)?'Upgrade de plano':'Trocar de plano'));
+    $('pixBody').innerHTML='<h2>'+tit+' · '+q.toLocaleString('pt-BR')+' clientes · '+(ciclo==='trimestral'?'Trimestral':'Mensal')+'</h2>'+
+      '<div class="pixval">'+brlp(val)+'<small>'+(ciclo==='trimestral'?'por trimestre (3 meses)':'por mês')+' · pague com Pix</small></div>'+
+      '<div class="pixqr">'+qrSvg(code)+'</div>'+
+      '<p class="note" style="margin:0;text-align:center">Abra o app do seu banco, escolha <b>Pix · Ler QR Code</b> e aponte para a imagem. O valor já vem preenchido.</p>'+
+      '<label for="pixc">Pix copia e cola<textarea id="pixc" class="pixcode" readonly>'+esc(code)+'</textarea></label>'+
+      '<button class="btn" type="button" data-px="copy">Copiar código Pix</button>'+
+      '<p class="note" style="margin:0">Recebedor: CNPJ 53.158.559/0001-00. Depois de pagar, toque em confirmar. O app ainda não recebe aviso automático do banco.</p>'+
+      '<button class="btn primary" type="button" data-px="ok">Já paguei · ativar plano</button>'+
+      '<button class="btn" type="button" data-px="close">Cancelar</button>';
+    $('pix').hidden=false;
+  }
+  function renderPlans(msg){
+    var box=$('planBox');if(!canAdmin()){box.innerHTML='<p class="note" style="margin:0">Somente o administrador acessa os planos.</p>';return}
+    ensureAdm();var cur=state.admin.plano,n=state.clientes.length;
+    if(!planCiclo)planCiclo=state.admin.ciclo||'mensal';var tri=planCiclo==='trimestral',curC=state.admin.ciclo||'mensal';
+    var h='<p class="note" style="margin:0">Você tem <b>'+n+'</b> clientes. O plano define o máximo de clientes cadastrados na conta. Pagamento por Pix.</p>'+
+      '<div class="cyc" role="group" aria-label="Periodicidade"><button type="button" data-cy="mensal" class="'+(tri?'':'on')+'">Mensal</button><button type="button" data-cy="trimestral" class="'+(tri?'on':'')+'">Trimestral</button></div>';
+    PLANOS.forEach(function(pl){
+      var same=cur===String(pl.q),on=same&&curC===planCiclo,low=n>pl.q,val=precoCiclo(pl,planCiclo);
+      var sub=same?('Plano atual · '+(curC==='trimestral'?'Trimestral':'Mensal')+(state.admin.planoAte?' · até '+dbr(state.admin.planoAte):'')):low?'Você tem mais clientes que o limite':'Até '+pl.q.toLocaleString('pt-BR')+' clientes';
+      h+='<div class="plan'+(same?' cur':'')+'"><div class="pq"><b>'+pl.q.toLocaleString('pt-BR')+' clientes</b><small>'+sub+'</small></div>'+
+        '<div class="pp">'+brlp(val)+'<small>'+(tri?'por trimestre':'por mês')+'</small></div>'+
+        '<button class="btn'+(low?'':' primary')+'" type="button" data-pl="'+pl.q+'" data-kind="'+(on?'renovar':'escolher')+'"'+(low?' disabled':'')+'>'+(on?'Renovar<br>Gerar Pix':'Assinar<br>Gerar Pix')+'</button></div>';
+    });
+    if(cur==='custom')h+='<p class="note" style="margin:0">Limite personalizado atual: '+state.admin.maxClients+' clientes.</p>';
+    h+='<p class="note" style="margin:0">Ao assinar, renovar ou fazer upgrade, o app gera o Pix com QR Code e copia e cola. Depois do pagamento, confirme para ativar o plano por 30 dias (mensal) ou 90 dias (trimestral).</p><p class="lmsg" id="pmsg" role="alert" style="margin:0">'+esc(msg||'')+'</p>';
+    box.innerHTML=h;
+  }
+  $('planBox').addEventListener('click',function(e){
+    var cy=e.target.closest('[data-cy]');if(cy){planCiclo=cy.dataset.cy;renderPlans();return}
+    var b=e.target.closest('[data-pl]');if(!b||b.disabled||!canAdmin())return;
+    var q=parseInt(b.dataset.pl,10);if(state.clientes.length>q){renderPlans('Você tem mais clientes que o limite deste plano.');return}
+    openPix(q,b.dataset.kind,planCiclo);
+  });
+  $('pix').addEventListener('click',function(e){
+    var b=e.target.closest('[data-px]');if(!b||!pixCur)return;
+    if(b.dataset.px==='copy'){copyText(pixCur.code,'Pix copia e cola copiado');return}
+    if(b.dataset.px==='close'){$('pix').hidden=true;$('pixBody').innerHTML='';pixCur=null;return}
+    if(b.dataset.px==='ok'){
+      var q=pixCur.q,kind=pixCur.kind,ci=pixCur.ciclo;ensureAdm();
+      var base=(kind==='renovar'&&state.admin.planoAte&&state.admin.planoAte>today())?state.admin.planoAte:today();
+      state.admin.maxClients=q;state.admin.plano=String(q);state.admin.ciclo=ci;state.admin.planoAte=addDays(base,ci==='trimestral'?90:30);
+      logAct((kind==='renovar'?'Plano renovado: ':'Plano alterado para ')+q+' clientes '+(ci==='trimestral'?' · trimestral':' · mensal')+' (Pix '+brlp(pixCur.p)+')');save();
+      $('pix').hidden=true;$('pixBody').innerHTML='';pixCur=null;
+      renderPlans('Plano de '+q.toLocaleString('pt-BR')+' clientes ativo até '+dbr(state.admin.planoAte)+'.');toast('Plano ativado');
+    }
+  });
+
+  /* Painel administrativo local */
+  var admPw=null,admDel=null;
+  function fmtLog(t){var d=new Date(t),p=function(n){return (n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function amsg(m){var e=$('amsg');if(e)e.textContent=m||''}
+  function renderAdm(msg){
+    var box=$('admBox');if(!canAdmin()){box.innerHTML='<p class="note" style="margin:0">Somente o administrador acessa esta área.</p>';return}
+    ensureAdm();var a=state.admin,h='';
+    if(!SEC.on){box.innerHTML='<p class="note" style="margin:0">Para gerenciar usuários, ative a proteção em Segurança. Depois você poderá criar usuários, definir funções e limites.</p>';return}
+    var us=SEC.header.users;
+    h+='<div class="admsum"><div class="tile"><span class="l">Usuários</span><span class="v">'+us.length+' <small>de '+a.maxUsers+'</small></span></div><div class="tile"><span class="l">Clientes</span><span class="v">'+state.clientes.length+' <small>de '+a.maxClients+'</small></span></div></div>'+
+      '<h3 class="hl" style="margin-top:6px">Limites da conta</h3>'+
+      '<div class="grid2"><label for="a-mu">Máx. de usuários<input id="a-mu" inputmode="numeric" value="'+a.maxUsers+'"></label><label for="a-mc">Máx. de clientes<input id="a-mc" inputmode="numeric" value="'+a.maxClients+'"></label></div>'+
+      '<button class="btn" type="button" data-a="limits">Salvar limites</button>'+
+      '<h3 class="hl" style="margin-top:6px">Usuários</h3>';
+    us.forEach(function(u,i){
+      var me=SEC.cur&&SEC.cur.id===u.id,owner=i===0;
+      h+='<div class="usr"><div class="un"><b>'+esc(u.user)+'</b><span class="chipx">'+(u.role==='admin'?'Administrador':'Atendente')+'</span>'+(owner?'<span class="chipx">Dono</span>':'')+(me?'<span class="chipx">Você</span>':'')+(u.blocked?'<span class="chipx bl">Bloqueado</span>':'')+'</div>';
+      if(!owner&&!me){
+        h+='<div class="ub">'+
+          '<button class="btn" type="button" data-a="block" data-id="'+u.id+'">'+(u.blocked?'Desbloquear':'Bloquear')+'</button>'+
+          '<button class="btn" type="button" data-a="pw" data-id="'+u.id+'">Nova senha</button>'+
+          '<button class="btn danger" type="button" data-a="del" data-id="'+u.id+'">'+(admDel===u.id?'Confirmar remoção':'Remover')+'</button></div>';
+        if(admPw===u.id)h+='<div class="upw"><input id="a-npw" type="password" placeholder="Nova senha (mín. 8)" autocomplete="new-password"><button class="btn primary" type="button" data-a="pw-save" data-id="'+u.id+'">Salvar</button></div>';
+      }
+      h+='</div>';
+    });
+    h+='<h3 class="hl" style="margin-top:6px">Novo usuário</h3>'+
+      '<label for="a-nu">Usuário<input id="a-nu" autocomplete="off" autocapitalize="none"></label>'+
+      '<label for="a-np">Senha (mín. 8 caracteres)<input id="a-np" type="password" autocomplete="new-password"></label>'+
+            '<button class="btn primary" type="button" data-a="add">Criar usuário (atendente)</button>'+
+      '<p class="note" style="margin:0">Atendente não acessa Administração, Backup, Serviços, Alteração em massa, nem exclui clientes.</p>'+
+      '<h3 class="hl" style="margin-top:6px">Registro de atividade</h3>';
+    if(!state.log.length)h+='<p class="note" style="margin:0">Nada registrado ainda.</p>';
+    else h+='<div class="logl">'+state.log.slice(0,60).map(function(l){return '<div><small>'+fmtLog(l.t)+' · '+esc(l.u||'')+'</small><br>'+esc(l.a)+'</div>'}).join('')+'</div><button class="btn" type="button" data-a="clearlog">Limpar registro</button>';
+    h+='<p class="lmsg" id="amsg" role="alert" style="margin:0">'+esc(msg||'')+'</p>';
+    box.innerHTML=h;
+  }
+  $('admBox').addEventListener('click',async function(e){
+    var b=e.target.closest('[data-a]');if(!b||b.disabled||!canAdmin())return;
+    var a=b.dataset.a,us=SEC.header&&SEC.header.users,u=us&&us.filter(function(x){return x.id===b.dataset.id})[0];
+    if(a!=='del')admDel=null;
+    try{
+      if(a==='clearlog'){state.log=[];logAct('Registro limpo');save();renderAdm();return}
+      if(a==='limits'){
+        var mu=parseInt($('a-mu').value,10),mc=parseInt($('a-mc').value,10);
+        if(!(mu>=1)||!(mc>=1)){amsg('Informe números a partir de 1.');return}
+        if(mu<us.length){amsg('O limite de usuários não pode ser menor que os '+us.length+' usuários atuais.');return}
+        if(mc<state.clientes.length){amsg('O limite de clientes não pode ser menor que os '+state.clientes.length+' clientes atuais.');return}
+        state.admin.maxUsers=mu;state.admin.maxClients=mc;state.admin.plano=planFor(mc);logAct('Limites: '+mu+' usuários, '+mc+' clientes');save();renderAdm('Limites salvos.');return;
+      }
+      if(a==='add'){
+        var nm=$('a-nu').value.trim(),pw=$('a-np').value,rl='atendente';
+        if(us.length>=state.admin.maxUsers){amsg('Limite de usuários atingido ('+state.admin.maxUsers+'). Aumente o limite para criar mais.');return}
+        if(nm.length<3){amsg('O usuário precisa ter pelo menos 3 caracteres.');return}
+        if(us.some(function(x){return x.user.toLowerCase()===nm.toLowerCase()})){amsg('Já existe um usuário com esse nome.');return}
+        if(pw.length<8){amsg('A senha precisa ter pelo menos 8 caracteres.');return}
+        b.disabled=true;b.textContent='Criando…';
+        var salt=rnd(16),w=await wrapKey(SEC.dek,await kdf(pw,salt));w.salt=b64e(salt);
+        us.push({id:uid(),user:nm,role:'atendente',blocked:0,pw:w});
+        logAct('Criou usuário '+nm+' ('+rl+')');save();secPersist();renderAdm('Usuário criado.');return;
+      }
+      if(!u)return;
+      if(a==='role'){u.role=u.role==='admin'?'atendente':'admin';logAct('Função de '+u.user+': '+u.role);save();secPersist();renderAdm();return}
+      if(a==='block'){u.blocked=u.blocked?0:1;logAct((u.blocked?'Bloqueou ':'Desbloqueou ')+u.user);save();secPersist();renderAdm(u.blocked?'Usuário bloqueado.':'Usuário desbloqueado.');return}
+      if(a==='pw'){admPw=admPw===u.id?null:u.id;renderAdm();return}
+      if(a==='pw-save'){
+        var np=$('a-npw').value;if(np.length<8){amsg('A senha precisa ter pelo menos 8 caracteres.');return}
+        b.disabled=true;var s2=rnd(16),w2=await wrapKey(SEC.dek,await kdf(np,s2));w2.salt=b64e(s2);u.pw=w2;admPw=null;
+        logAct('Nova senha para '+u.user);save();secPersist();renderAdm('Senha de '+u.user+' alterada.');return;
+      }
+      if(a==='del'){
+        if(admDel!==u.id){admDel=u.id;renderAdm();return}
+        SEC.header.users=us.filter(function(x){return x.id!==u.id});admDel=null;
+        logAct('Removeu usuário '+u.user);save();secPersist();renderAdm('Usuário removido.');return;
+      }
+    }catch(err){amsg('Algo deu errado. Tente de novo.')}
+  });
+
+  /* Relatorios (impressao / PDF) */
+  var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  function nowStr(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function buildReport(kind,per){
+    var isY=kind==='y',pays=state.pagamentos.filter(function(p){return String(p.data).indexOf(per)===0}).sort(function(a,b){return a.data.localeCompare(b.data)});
+    var total=0;pays.forEach(function(p){total+=p.valor});
+    var ativos=state.clientes.filter(function(c){return c.ativo!==false}).length,inat=state.clientes.length-ativos;
+    var venc=0,vencV=0,pend=0,pendV=0;
+    state.clientes.forEach(function(c){if(c.ativo!==false&&diff(c.venc)<0){venc++;vencV+=c.valor}if(c.pend){pend++;pendV+=c.pend.valor||c.valor}});
+    var title=isY?'Relatório anual · '+per:'Relatório mensal · '+MESES[+per.slice(5,7)-1]+' de '+per.slice(0,4);
+    var h='<h1>Nexo</h1><p class="sub"><b>'+esc(title)+'</b> · Gerado em '+nowStr()+(SEC.on?' por '+esc(SEC.user):'')+'</p>'+
+      '<div class="sum"><div><small>Total recebido</small><b>'+brl(total)+'</b></div><div><small>Pagamentos</small><b>'+pays.length+'</b></div><div><small>Ticket médio</small><b>'+brl(pays.length?total/pays.length:0)+'</b></div>'+
+      '<div><small>Clientes ativos / inativos</small><b>'+ativos+' / '+inat+'</b></div><div><small>Vencidos agora</small><b>'+venc+' · '+brl(vencV)+'</b></div><div><small>A receber (prazo)</small><b>'+pend+' · '+brl(pendV)+'</b></div></div>';
+    if(isY){
+      h+='<h2>Recebido por mês</h2><table><thead><tr><th>Mês</th><th class="r">Pagamentos</th><th class="r">Total</th></tr></thead><tbody>';
+      for(var m=1;m<=12;m++){var k=per+'-'+(m<10?'0':'')+m,n=0,v=0;pays.forEach(function(p){if(p.data.slice(0,7)===k){n++;v+=p.valor}});h+='<tr><td>'+MESES[m-1]+'</td><td class="r">'+n+'</td><td class="r">'+brl(v)+'</td></tr>'}
+      h+='</tbody><tfoot><tr><td>Total do ano</td><td class="r">'+pays.length+'</td><td class="r">'+brl(total)+'</td></tr></tfoot></table>';
+    }
+    var paidBy={},cnt={},known={};
+    state.clientes.forEach(function(c){known[c.id]=1});
+    pays.forEach(function(p){paidBy[p.cid]=(paidBy[p.cid]||0)+p.valor;cnt[p.cid]=(cnt[p.cid]||0)+1});
+    var cl=state.clientes.slice().sort(function(a,b){return a.nome.localeCompare(b.nome,'pt-BR')});
+    h+='<h2>Clientes ('+cl.length+')</h2>';
+    if(!cl.length)h+='<p class="empty">Nenhum cliente cadastrado.</p>';
+    else{
+      h+='<table><thead><tr><th>Cliente</th><th>Serviço</th><th class="r">Valor</th><th>Vencimento</th><th>Situação</th><th class="r">Pago no período</th></tr></thead><tbody>';
+      cl.forEach(function(c){h+='<tr><td>'+esc(c.nome)+(c.user?'<br><small>'+esc(c.user)+'</small>':'')+'</td><td>'+esc(svcName(c))+'</td><td class="r">'+brlo(c.valor)+'</td><td>'+br(c.venc)+'</td><td>'+esc(status(c).t)+(c.prazo?'<br><small>prazo '+br(c.prazo)+'</small>':'')+'</td><td class="r">'+(paidBy[c.id]?brl(paidBy[c.id])+'<br><small>'+cnt[c.id]+' pag.</small>':'—')+'</td></tr>'});
+      var other=0;pays.forEach(function(p){if(!known[p.cid])other+=p.valor});
+      if(other)h+='<tr><td>Outros (clientes removidos)</td><td></td><td></td><td></td><td></td><td class="r">'+brl(other)+'</td></tr>';
+      h+='</tbody><tfoot><tr><td colspan="5">Total recebido no período</td><td class="r">'+brl(total)+'</td></tr></tfoot></table>';
+    }
+    h+='<h2>Pagamentos do período ('+pays.length+')</h2>';
+    if(!pays.length)h+='<p class="empty">Nenhum pagamento registrado neste período.</p>';
+    else{
+      h+='<table><thead><tr><th>Data</th><th>Cliente</th><th class="r">Valor</th></tr></thead><tbody>';
+      pays.forEach(function(p){var c=find(p.cid);h+='<tr><td>'+br(p.data)+'</td><td>'+esc(c?c.nome:'Cliente removido')+'</td><td class="r">'+brl(p.valor)+'</td></tr>'});
+      h+='</tbody><tfoot><tr><td colspan="2">Total</td><td class="r">'+brl(total)+'</td></tr></tfoot></table>';
+    }
+    return h;
+  }
+  document.body.appendChild($('report'));
+  function openReport(kind){
+    var per=kind==='y'?String($('rel-y').value).trim():$('rel-m').value;
+    if(kind==='y'?!/^\d{4}$/.test(per):!/^\d{4}-\d{2}$/.test(per)){toast(kind==='y'?'Informe o ano':'Escolha o mês');return}
+    $('paper').innerHTML=buildReport(kind,per);$('report').hidden=false;$('report').scrollTop=0;
+    var t=(kind==='y'?'Relatorio-'+per:'Relatorio-'+per);try{document.title='Nexo-'+t}catch(e){}
+  }
+  $('report').addEventListener('click',function(e){
+    var b=e.target.closest('[data-rp]');if(!b)return;
+    if(b.dataset.rp==='close'){$('report').hidden=true;$('paper').innerHTML=''}
+    else{try{window.print()}catch(err){toast('Use o menu do navegador para imprimir')}}
+  });
+  document.querySelector('[data-sec="rel"]').addEventListener('click',function(e){var b=e.target.closest('[data-rel]');if(b)openReport(b.dataset.rel)});
+
+  /* Tema */
+  var TK='mensalis.theme', root=document.documentElement;
+  function effective(){var t=root.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+  /* Cor do aplicativo */
+  var AK='mensalis.accent',DEF='#f7dc00',acc=null;
+  try{var sa=localStorage.getItem(AK);if(/^#[0-9a-f]{6}$/i.test(sa||''))acc=sa}catch(e){}
+  var PRESETS=[['Padrão',DEF],['Ciano','#19b8e8'],['Amarelo','#ffc400'],['Verde','#2fbf71'],['Azul','#3b82f6'],['Roxo','#8b5cf6'],['Rosa','#ec4899'],['Laranja','#ff8a1f'],['Vermelho','#ef4444']];
+  function h2r(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+  function mix(a,b,t){var x=h2r(a),y=h2r(b);return '#'+[0,1,2].map(function(i){return ('0'+Math.round(x[i]*(1-t)+y[i]*t).toString(16)).slice(-2)}).join('')}
+  function lum(h){var c=h2r(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+  var ACC_PROPS=['--accent','--accent-fg','--accent-soft','--accent-ink','--hero-accent','--hero-btn','--hero-btn-fg'];
+  function applyAccent(){
+    var st=root.style;
+    if(!acc){ACC_PROPS.forEach(function(k){st.removeProperty(k)});return}
+    var dk=effective()==='dark',fg=lum(acc)>.4?'#04141a':'#ffffff';
+    st.setProperty('--accent',acc);st.setProperty('--accent-fg',fg);
+    st.setProperty('--accent-soft',dk?mix(acc,'#0a0a0a',.74):mix(acc,'#ffffff',.78));
+    st.setProperty('--accent-ink',dk?mix(acc,'#ffffff',.3):mix(acc,'#000000',.5));
+    st.setProperty('--hero-accent',acc);st.setProperty('--hero-btn',acc);st.setProperty('--hero-btn-fg',fg);
+  }
+  function renderSwatches(){
+    var cur=(acc||DEF).toLowerCase();
+    $('swatches').innerHTML=PRESETS.map(function(c){
+      return '<button type="button" class="sw" style="--c:'+c[1]+'" data-c="'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(cur===c[1])+'">'+(cur===c[1]?I.check:'')+'</button>'}).join('');
+    $('c-custom').value=cur;
+  }
+  function setAccent(h){
+    acc=(h&&h.toLowerCase()===DEF)?null:h;
+    try{if(acc)localStorage.setItem(AK,acc);else localStorage.removeItem(AK)}catch(e){}
+    applyAccent();renderSwatches();
+  }
+  $('swatches').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b)setAccent(b.dataset.c)});
+  $('c-custom').addEventListener('input',function(){setAccent(this.value)});
+  $('c-reset').onclick=function(){setAccent(DEF);toast('Cor padrão restaurada')};
+  function paintTheme(){
+    var d=effective()==='dark';
+    $('themeLbl').textContent=d?'Modo claro':'Modo escuro';
+    $('theme').querySelector('.ico').innerHTML=d?I.sun:I.moon;
+    $('b-theme').innerHTML=d?I.sun:I.moon;
+    $('b-theme').setAttribute('aria-label',d?'Mudar para modo claro':'Mudar para modo escuro');
+    applyAccent();
+  }
+  try{var st=localStorage.getItem(TK);if(st==='dark'||st==='light')root.setAttribute('data-theme',st)}catch(e){}
+  paintTheme();
+  renderSwatches();
+  $('b-theme').onclick=function(){$('theme').click()};
+  $('theme').onclick=function(){var n=effective()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem(TK,n)}catch(e){}paintTheme()};
+
+  function boot(){ensureAdm();$('tpl').value=state.tpl;$('tplLate').value=state.tplLate;render()}
+  if(SEC.on){showLock('login')}else{load();showLock('register')}
+  var lastDay=today();
+  function tick(){
+    var d=new Date();
+    $('clock').innerHTML='<span>'+d.toLocaleDateString('pt-BR')+'</span><b>'+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b>';
+    if(today()!==lastDay){lastDay=today();if(!SEC.on||SEC.dek)render()}
+  }
+  tick();setInterval(tick,10000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+})();
+</script>
+
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
