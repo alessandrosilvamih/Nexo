@@ -1,0 +1,45 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Configurar Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Montar APK
+        run: gradle --no-daemon :app:assembleDebug
+        working-directory: android
+      - name: Preparar arquivo para download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Nexo-Android.apk
+      - name: Anexar APK à release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.0
+          name: Nexo Android v1.0.0
+          body: |
+            Instalador Android de teste do Nexo.
+            O aplicativo requer internet e acessa o serviço web publicado.
+            Esta versão de teste usa assinatura de depuração.
+          files: Nexo-Android.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
