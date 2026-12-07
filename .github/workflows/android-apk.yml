@@ -36,10 +36,10 @@ jobs:
       - name: Anexar APK à release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v1.0.1
-          name: Nexo Android v1.0.1
+          tag_name: android-v1.0.2
+          name: Nexo Android v1.0.2
           body: |
-            Instalador Android de teste do Nexo com proporções do ícone corrigidas.
+            APK de teste do Nexo com ajuste de área segura no Android para evitar que a barra de busca cubra o cartão A receber.
             O aplicativo requer internet e acessa o serviço web publicado.
             Esta versão de teste usa assinatura de depuração.
           files: Nexo-Android.apk

@@ -51,6 +51,15 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return routeUrl(Uri.parse(url));
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                Uri uri = Uri.parse(url);
+                if ("nexo.nexo-alessandrosilvamih.workers.dev".equalsIgnoreCase(uri.getHost())) {
+                    applyAndroidInsetsFix(view);
+                }
+            }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
@@ -76,6 +85,21 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl(APP_URL);
         }
+    }
+
+    private void applyAndroidInsetsFix(WebView view) {
+        String script = "(function(){"
+                + "var id='nexo-android-insets-fix';"
+                + "var css='body::before{display:none!important;height:0!important}'"
+                + "+'.top{top:0!important}'"
+                + "+'.panel{padding-top:16px!important}'"
+                + "+'.qwrap{padding-top:16px!important}'"
+                + "+'.r-head{padding-top:8px!important}';"
+                + "var style=document.getElementById(id);"
+                + "if(!style){style=document.createElement('style');style.id=id;(document.head||document.documentElement).appendChild(style)}"
+                + "style.textContent=css;"
+                + "})();";
+        view.evaluateJavascript(script, null);
     }
 
     private boolean routeUrl(Uri uri) {
